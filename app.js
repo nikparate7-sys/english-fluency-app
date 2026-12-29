@@ -547,13 +547,17 @@
     if (status) status.textContent = best ? ("Hindi voice: " + best.name + " (jab Hindi bolna hoga to ye chalegi)") : "Is device par Hindi voice nahi mili - phone ke Chrome mein milti hai, tab Mia sahi Hindi mein bolegi";
   }
   function yt(term) { return "https://www.youtube.com/results?search_query=" + encodeURIComponent(term); }
-  function startListening(onText, onError, timeoutMs) {
+  function startListening(onText, onError, timeoutMs, onInterim, pauseMs) {
     if (!SR) { onError("no"); return; }
     var settled = false;
     var rec = null;
+    var lastInterim = "";
+    var pauseTimer = null;
+    function clearPause() { if (pauseTimer) { clearTimeout(pauseTimer); pauseTimer = null; } }
     var timer = setTimeout(function () {
       if (settled) return;
       settled = true;
+      clearPause();
       try { if (rec) rec.stop(); } catch (e) {}
       onError("timeout");
     }, timeoutMs || 10000);
@@ -561,18 +565,40 @@
       if (settled) return;
       settled = true;
       clearTimeout(timer);
+      clearPause();
       fn(arg);
+    }
+    function armPause() {
+      if (!pauseMs || !onInterim) return;
+      clearPause();
+      pauseTimer = setTimeout(function () {
+        if (settled || !lastInterim) return;
+        settled = true;
+        clearTimeout(timer);
+        clearPause();
+        try { if (rec) rec.stop(); } catch (e) {}
+        onText(lastInterim);
+      }, pauseMs);
     }
     try {
       if (recognizer) { try { recognizer.stop(); } catch (e) {} }
       rec = new SR();
       recognizer = rec;
-      rec.lang = "en-IN"; rec.interimResults = false; rec.maxAlternatives = 1;
-      rec.onresult = function (ev) { done(onText, ev.results[0][0].transcript || ""); };
+      rec.lang = "en-IN"; rec.interimResults = !!onInterim; rec.maxAlternatives = 1;
+      rec.onresult = function (ev) {
+        var res = ev.results[0];
+        if (res.isFinal) { done(onText, res[0].transcript || ""); }
+        else {
+          lastInterim = res[0].transcript || "";
+          if (onInterim) onInterim(lastInterim);
+          armPause();
+        }
+      };
       rec.onerror = function () { done(onError, "err"); };
       rec.onend = function () {
         if (recognizer === rec) recognizer = null;
-        if (!settled) { settled = true; clearTimeout(timer); onError("timeout"); }
+        if (!settled && lastInterim) { done(onText, lastInterim); }
+        else if (!settled) { settled = true; clearTimeout(timer); clearPause(); onError("timeout"); }
       };
       rec.start();
     } catch (e) { done(onError, "err"); }
@@ -1192,7 +1218,13 @@
     pushLog("assistant", stepObj.assistant, stepObj.assistantHi);
     cs.phase = "speaking";
     renderCall();
-    speakText((praiseText ? praiseText + " " : "") + stepObj.assistant, function () {
+    var fillerSegs = [];
+    if (praiseText) {
+      fillerSegs.push({ t: praiseText, lang: "en" });
+      fillerSegs.push({ t: ["अच्छा, एक बात बताओ —", "हम्म, और सुनाओ —", "एक और बात पूछूँ? —"][cs.idx % 3], lang: "hi" });
+    }
+    fillerSegs.push({ t: stepObj.assistant, lang: "en" });
+    speakSegments(fillerSegs, function () {
       if (!callState || !callState.active || callState.phase === "done") return;
       startCallListening(0);
     });
@@ -1648,16 +1680,34 @@
     }, function (err) {
       if (!callState || !callState.active || callState.phase === "done") return;
       if (err === "timeout" && (retries || 0) < 3 && callState.phase === "listening") {
-        callState.statusText = "Main sun rahi hu... bolo";
-        renderCall();
-        setTimeout(function () { startCallListening((retries || 0) + 1); }, 700);
+        if ((retries || 0) === 0) {
+          callState.phase = "speaking";
+          callState.statusText = "Mia bol rahi hai... suno";
+          renderCall();
+          speakSegments([
+            { t: "मैं सुन रही हूँ... आराम से बोलो, कोई जल्दी नहीं है।", lang: "hi" },
+            { t: "Take your time. I am listening.", lang: "en" }
+          ], function () {
+            if (callState && callState.active && callState.phase === "speaking") startCallListening(1);
+          });
+          setTimeout(function () {
+            if (callState && callState.active && callState.phase === "speaking") startCallListening(1);
+          }, 6000);
+        } else {
+          callState.statusText = "Main sun rahi hu... bolo";
+          renderCall();
+          setTimeout(function () { startCallListening((retries || 0) + 1); }, 700);
+        }
         return;
       }
       callState.selfFallback = true;
       callState.phase = "ready";
       callState.statusText = "Mic nahi chala - neeche khud batao";
       renderCall();
-    }, 15000);
+    }, 15000, function (partial) {
+      callState.partialText = partial;
+      setCallStatus("Tum bol rahe ho: " + String(partial || "").slice(0, 70));
+    }, 3500);
   }
   function processCallAnswer(transcript) {
     if (!callState || !callState.active || callState.phase === "done") return Promise.resolve();
@@ -1786,7 +1836,12 @@
       cs.statusText = "Ek correction hai - sahi sentence suno, phir dobara bolo";
       pushLog("correction", "", "", correctionHTML(toRecord, stepObj));
       renderCall();
-      speakText("Oops, small correction. Listen carefully. " + (stepObj.sample || ""), function () {
+      speakSegments([
+        { t: "हम्म, लगभग सही था! बस एक छोटा सा word ठीक करना है —", lang: "hi" },
+        { t: stepObj.sample || "", lang: "en" },
+        { t: "अब मेरे पीछे बोलो:", lang: "hi" },
+        { t: stepObj.sample || "", lang: "en" }
+      ], function () {
         if (callState && callState.active && callState.phase === "feedback") startCallListening(0);
       });
       setTimeout(function () {

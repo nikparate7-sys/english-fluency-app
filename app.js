@@ -98,7 +98,7 @@
   var BE_WORDS = { am: 1, is: 1, are: 1 };
   var CORRECT_BE = { i: "am", he: "is", she: "is", it: "is", you: "are", we: "are", they: "are" };
   var VOWEL_EXCEPTIONS = { university: 1, one: 1, useful: 1, user: 1, european: 1 };
-  var COMPARATIVE_FIX = { "more better": "better", "more easier": "easier", "more faster": "faster", "more happier": "happier", "more bigger": "bigger" };
+  var COMPARATIVE_FIX = { "more better": "better", "more easier": "easier", "more faster": "faster", "more happier": "happier", "more bigger": "bigger", "more easy": "easier", "more big": "bigger", "more good": "better", "more happy": "happier" };
 
   var state = loadState();
   var selectedDay = Math.min(state.currentDay, TOTAL);
@@ -281,7 +281,8 @@
     // preposition time
     var prepFixes = [
       ["at morning", "in the morning"], ["at afternoon", "in the afternoon"], ["at evening", "in the evening"],
-      ["on morning", "in the morning"], ["on evening", "in the evening"], ["on afternoon", "in the afternoon"], ["on night", "at night"]
+      ["on morning", "in the morning"], ["on evening", "in the evening"], ["on afternoon", "in the afternoon"], ["on night", "at night"],
+      ["in morning", "in the morning"], ["in afternoon", "in the afternoon"], ["in evening", "in the evening"]
     ];
     prepFixes.forEach(function (pf) {
       if (joined.indexOf(" " + pf[0] + " ") !== -1) {
@@ -293,6 +294,43 @@
         push("preposition", "in " + tk[p + 1] + " oclock", "at " + tk[p + 1] + " oclock", "Exact time (7 o'clock) se pehle 'at' lagta hai, 'in' nahi.");
       }
     }
+    // chhoti galtiyan: pronoun case, missing be, to+verb, want+a/an, to the place, extra words
+    if (tk.length) {
+      var subjCaseMap = { me: "I", him: "He", her: "She" };
+      if (subjCaseMap[tk[0]]) {
+        push("subjectverb", tk[0], subjCaseMap[tk[0]], "Sentence ki shuruaat mein '" + subjCaseMap[tk[0]] + "' aata hai, '" + tk[0] + "' nahi: " + subjCaseMap[tk[0]] + " " + (tk[1] || "") + ".");
+      }
+    }
+    for (var sb = 0; sb < tk.length - 1; sb++) {
+      var SUBJ_BE2 = { i: "am", you: "are", he: "is", she: "is", it: "is", we: "are", they: "are" };
+      if (SUBJ_BE2[tk[sb]] && ING_REVERSE[tk[sb + 1]]) {
+        push("auxiliary", tk[sb] + " " + tk[sb + 1], tk[sb] + " " + SUBJ_BE2[tk[sb]] + " " + tk[sb + 1], "'" + cap(tk[sb]) + "' ke baad helping verb lagta hai: " + tk[sb] + " " + SUBJ_BE2[tk[sb]] + " " + tk[sb + 1] + ".");
+      }
+      if (BE_WORDS[tk[sb]] && BE_WORDS[tk[sb + 1]]) {
+        push("auxiliary", tk[sb] + " " + tk[sb + 1], CORRECT_BE[tk[sb - 1]] || tk[sb], "Ek hi helping verb lagta hai, do nahi: " + (CORRECT_BE[tk[sb - 1]] || tk[sb]) + ".");
+      }
+      if (tk[sb] === "to" && THIRD_REVERSE[tk[sb + 1]]) {
+        push("auxiliary", "to " + tk[sb + 1], "to " + THIRD_REVERSE[tk[sb + 1]], "'to' ke baad base verb aata hai, s wala form nahi: to " + THIRD_REVERSE[tk[sb + 1]] + ".");
+      }
+      if (tk[sb] === "to" && ING_REVERSE[tk[sb + 1]]) {
+        push("auxiliary", "to " + tk[sb + 1], "to " + ING_REVERSE[tk[sb + 1]], "'to' ke baad -ing wala form nahi aata, base verb bolo: to " + ING_REVERSE[tk[sb + 1]] + ".");
+      }
+      var WANT_VERBS = { want: 1, wants: 1, need: 1, needs: 1, buy: 1, bought: 1, have: 1, has: 1 };
+      if (WANT_VERBS[tk[sb]] && typeof COUNTABLE_WORDS !== "undefined" && COUNTABLE_WORDS[tk[sb + 1]]) {
+        var artW = /^[aeiou]/.test(tk[sb + 1]) ? "an" : "a";
+        push("article", tk[sb] + " " + tk[sb + 1], tk[sb] + " " + artW + " " + tk[sb + 1], "Is word se pehle '" + artW + "' lagta hai: " + tk[sb] + " " + artW + " " + tk[sb + 1] + ".");
+      }
+      var THE_PLACE = { market: 1, park: 1, station: 1, library: 1, mall: 1, hotel: 1, temple: 1, beach: 1, village: 1, museum: 1 };
+      if (tk[sb] === "to" && THE_PLACE[tk[sb + 1]]) {
+        push("article", "to " + tk[sb + 1], "to the " + tk[sb + 1], "Is jagah se pehle 'the' lagta hai: to the " + tk[sb + 1] + ".");
+      }
+    }
+    var REDUNDANT_PHRASES = [["discuss about", "discuss"], ["return back", "return"], ["repeat again", "repeat"], ["cousin brother", "cousin"], ["cousin sister", "cousin"]];
+    REDUNDANT_PHRASES.forEach(function (rp) {
+      if (joined.indexOf(" " + rp[0] + " ") !== -1) {
+        push("vocab", rp[0], rp[1], "'" + rp[0].split(" ")[1] + "' extra hai, sirf '" + rp[1] + "' bolo.");
+      }
+    });
     // plural after number
     for (var n = 0; n < tk.length - 1; n++) {
       if (NUMBER_WORDS[tk[n]] && SINGULAR_PLURAL[tk[n + 1]]) {
@@ -373,6 +411,28 @@
           }
         }
       }
+    }
+    if (!exact && expTk.length) {
+      var expSetNE = {};
+      expTk.forEach(function (w) { expSetNE[w] = 1; });
+      var seenSpellNE = {};
+      var shownNE = 0;
+      tk.forEach(function (aw) {
+        if (shownNE >= 2 || seenSpellNE[aw]) return;
+        seenSpellNE[aw] = 1;
+        if (expSetNE[aw] || aw.length < 4) return;
+        var bestNE = "", bestDistNE = 99;
+        expTk.forEach(function (ew) {
+          if (Math.abs(ew.length - aw.length) > 2) return;
+          var d3 = levenshtein(aw, ew);
+          if (d3 < bestDistNE) { bestDistNE = d3; bestNE = ew; }
+        });
+        var limNE = aw.length >= 8 ? 2 : 1;
+        if (bestNE && bestDistNE > 0 && bestDistNE <= limNE) {
+          shownNE++;
+          push("vocab", aw, bestNE, "Spelling mein chhoti galat hai: '" + aw + "' ki jagah '" + bestNE + "' bolo.");
+        }
+      });
     }
     return issues;
   }
@@ -1223,7 +1283,12 @@
     renderCall();
     var fillerSegs = [];
     if (praiseText) {
-      fillerSegs.push({ t: praiseText, lang: "en" });
+      if (praiseText.indexOf("English me hum aise bolenge:") === 0) {
+        fillerSegs.push({ t: "English में हम ऐसे बोलेंगे:", lang: "hi" });
+        fillerSegs.push({ t: praiseText.replace("English me hum aise bolenge:", "").trim(), lang: "en" });
+      } else {
+        fillerSegs.push({ t: praiseText, lang: "en" });
+      }
       fillerSegs.push({ t: ["अच्छा, एक बात बताओ —", "हम्म, और सुनाओ —", "एक और बात पूछूँ? —", "सच में? फिर क्या हुआ? —", "दिलचस्प है... और बताओ —", "अच्छा सुनो —"][cs.idx % 6], lang: "hi" });
     }
     fillerSegs.push({ t: stepObj.assistant, lang: "en" });

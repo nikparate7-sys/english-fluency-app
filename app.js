@@ -1032,13 +1032,8 @@
       h += '<div class="row"><button class="btn green" data-action="start-call" style="font-size:17px;padding:14px 22px;">' + ICON_PHONE + 'Mia Ko Call Karo</button>' +
         '<button class="btn secondary" data-action="goto-day" data-day="' + dayObj.day + '">Pehle Lesson Dekho</button></div></div>';
 
-      h += '<div class="card"><h2>Mia Se Kuch Bhi Pucho</h2>' +
-        '<p class="muted">Hindi mein pucho, Mia English mein jawab degi aur bolkar bhi batayegi. Jaise: "vaha jane ko kya kehte hai english me" ya "mujhe khana kha raha hu ko english me batao".</p>' +
-        '<input id="ask-mia-input" class="task-input" type="text" autocomplete="off" placeholder="Yahan Hindi mein sawal likho...">' +
-        '<div class="row" style="margin-top:10px;"><button class="btn mic" data-action="ask-mia">' + ICON_MIC + 'Mia Se Pucho</button>' +
-        '<button class="btn small secondary" data-action="ask-example" data-q="vaha jane ko kya kehte hai english me?">Example: vaha jana</button>' +
-        '<button class="btn small secondary" data-action="ask-example" data-q="mujhe khana kha raha hu ko english me batao">Example: khana kha raha hu</button></div>' +
-        '<div id="ask-mia-result" class="feedback"></div></div>';
+      h += '<div class="card"><h2>Bas Bolo — Likhne Ki Zaroorat Nahi</h2>' +
+        '<p class="muted">Call mein koi box nahi hai. Jab chaaho bolo: "isko English mein kya kehte hai" ya seedha Hindi mein jawab do — Mia wahin se English mein badal degi, samjhayegi, aur baat dost ki tarah aage badhegi.</p></div>';
 
       h += '<div class="card"><h2>Mia Ki Awaaz - English + Hindi</h2>' +
         '<p class="muted">English sawal ladki ki English voice mein aayega. Jab Mia Hindi mein samjhayegi to alag Hindi voice chalegi, taaki matlab saaf samajh aaye. Galti par daantegi nahi, pyaar se sahi karegi.</p>' +
@@ -1221,7 +1216,7 @@
     var fillerSegs = [];
     if (praiseText) {
       fillerSegs.push({ t: praiseText, lang: "en" });
-      fillerSegs.push({ t: ["अच्छा, एक बात बताओ —", "हम्म, और सुनाओ —", "एक और बात पूछूँ? —"][cs.idx % 3], lang: "hi" });
+      fillerSegs.push({ t: ["अच्छा, एक बात बताओ —", "हम्म, और सुनाओ —", "एक और बात पूछूँ? —", "सच में? फिर क्या हुआ? —", "दिलचस्प है... और बताओ —", "अच्छा सुनो —"][cs.idx % 6], lang: "hi" });
     }
     fillerSegs.push({ t: stepObj.assistant, lang: "en" });
     speakSegments(fillerSegs, function () {
@@ -1918,6 +1913,7 @@
     if (isTranslationQuestion(transcript)) {
       return askTranslation(transcript).then(function (ans) {
         pushLog("assistant", ans.english, "Matlab: " + (ans.hindi || "") + (ans.exampleEn ? " Example: " + ans.exampleEn : ""));
+        cs.lastHindiText = transcript;
         cs.repeatPhrase = ans.english;
         cs.phase = "ready";
         cs.statusText = "Ab tum wahi English mein bolo";
@@ -1935,6 +1931,8 @@
       if (rpPct >= 60) {
         pushLog("assistant", "Perfect! Bilkul sahi bola tumne.", "Bahut badhiya!");
         pushLog("assistant", stepObj.assistant, stepObj.assistantHi);
+        var fuRep = makeContextFollowup(cs, cs.lastHindiText || "");
+        if (fuRep) cs.steps.splice(idx + 1, 0, fuRep);
         cs.phase = "speaking";
         cs.statusText = "Mia bol rahi hai... suno";
         renderCall();
@@ -1957,6 +1955,7 @@
         try { dictAnsNow = dictAnswerHindi(transcript); } catch (e) { dictAnsNow = null; }
         var suggestedEnNow = (dictAnsNow && dictAnsNow.mode !== "none" && dictAnsNow.english) ? dictAnsNow.english : stepObj.sample;
         if (suggestedEnNow) {
+          cs.lastHindiText = transcript;
           cs.repeatPhrase = suggestedEnNow;
           pushLog("assistant", suggestedEnNow, "Kya tum ye bolna chahte ho: \"" + transcript + "\"? English mein hum aise bolenge — ab mere peeche bolo.");
           cs.phase = "ready";
@@ -2000,9 +1999,17 @@
       var basePass = stepObj.expectedSentence ? (ev.pct >= 60) : (ev.hits >= 1 && ev.pct >= 30);
       if (!stepObj.expectedSentence && !(stepObj.keywords && stepObj.keywords.length)) basePass = ev.pct >= 60;
       var hasMajor = issues.some(function (x) { return MAJOR_CATS[x.cat]; });
-      var pass = basePass && !hasMajor && (issues.length === 0 || attemptNum > 1);
+      var pass = basePass && !hasMajor;
       if (pass) {
-        cs.stepScores[idx] = attemptNum <= 1 ? 100 : 75;
+        issues.forEach(function (is) {
+          var rkMinor = idx + "|" + is.cat + "|" + normalize(is.wrong);
+          if (!cs.recorded[rkMinor]) {
+            cs.recorded[rkMinor] = 1;
+            addMistake(stepObj.sample || stepObj.expectedSentence || "", stepObj.sampleHi || "", stepObj.day || cs.day, is.cat, transcript);
+          }
+        });
+        saveState();
+        cs.stepScores[idx] = attemptNum <= 1 ? (issues.length ? 85 : 100) : 75;
         var followStep = makeContextFollowup(cs, transcript);
         if (followStep) {
           cs.steps.splice(idx + 1, 0, followStep);

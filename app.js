@@ -1666,6 +1666,27 @@
     }
     return null;
   }
+  function correctedRecast(transcript, issues, fallback) {
+    var tk = tokens(transcript || "");
+    if (!tk.length || !issues || !issues.length) return fallback || "";
+    var changed = false;
+    issues.forEach(function (is) {
+      var wrongToks = tokens(is.wrong || "");
+      var corrToks = tokens(is.correct || "");
+      if (!wrongToks.length || !corrToks.length) return;
+      for (var i = 0; i + wrongToks.length <= tk.length; i++) {
+        var match = true;
+        for (var j = 0; j < wrongToks.length; j++) { if (tk[i + j] !== wrongToks[j]) { match = false; break; } }
+        if (match) {
+          tk.splice.apply(tk, [i, wrongToks.length].concat(corrToks));
+          changed = true;
+          i += corrToks.length - 1;
+        }
+      }
+    });
+    if (changed && tk.length) return cap(tk.join(" "));
+    return fallback || "";
+  }
   function dictAnswerHindi(raw) {
     var nt = tokens(raw);
     if (!nt.length) return { english: "Please ask again", hindi: "", exampleEn: "Please ask again in Hindi.", exampleHi: "Kripya Hindi mein dobara puchho.", mode: "none" };
@@ -2121,9 +2142,13 @@
         });
         saveState();
         cs.stepScores[idx] = 70;
+        var recastFree = correctedRecast(transcript, issues, stepObj.sample || stepObj.expectedSentence || "");
+        if (recastFree) {
+          pushLog("assistant", recastFree, "English mein hum aise bolenge — tumne kaha: " + transcript + ". " + (issues[0] ? issues[0].explain : ""));
+        }
         var fuFree2 = makeContextFollowup(cs, transcript);
-        if (fuFree2) { cs.steps.splice(idx + 1, 0, fuFree2); advanceCall(""); }
-        else { advanceCall("I see! Thanks for telling me that."); }
+        if (fuFree2) { cs.steps.splice(idx + 1, 0, fuFree2); advanceCall(recastFree ? ("English me hum aise bolenge: " + recastFree + ".") : ""); }
+        else { advanceCall(recastFree ? ("English me hum aise bolenge: " + recastFree + ".") : "I see! Thanks for telling me that."); }
         return;
       }
       if (pass) {
@@ -2136,14 +2161,18 @@
         });
         saveState();
         cs.stepScores[idx] = attemptNum <= 1 ? (issues.length ? 85 : 100) : 75;
+        var recastPass = issues.length ? correctedRecast(transcript, issues, stepObj.sample || stepObj.expectedSentence || "") : "";
+        if (recastPass) {
+          pushLog("assistant", recastPass, "English mein hum aise bolenge — tumne kaha: " + transcript + ". " + (issues[0] ? issues[0].explain : ""));
+        }
         var followStep = makeContextFollowup(cs, transcript);
         if (followStep) {
           cs.steps.splice(idx + 1, 0, followStep);
-          advanceCall("");
+          advanceCall(recastPass ? ("English me hum aise bolenge: " + recastPass + ".") : "");
           return;
         }
         var praises = ["Very good!", "Great job!", "Lovely! You are speaking so well today!", "Awesome, keep it up!", "Wonderful, I am so happy for you!", "Oh, that sounds lovely!", "Really? That is great to hear!", "You just made me smile!", "I love hearing that from you!", "Perfect, I am proud of you!"];
-        var praise = attemptNum <= 1 ? praises[idx % praises.length] : "Good job, you fixed it yourself!";
+        var praise = recastPass ? ("English me hum aise bolenge: " + recastPass + ".") : (attemptNum <= 1 ? praises[idx % praises.length] : "Good job, you fixed it yourself!");
         advanceCall(praise);
         return;
       }

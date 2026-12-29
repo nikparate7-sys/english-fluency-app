@@ -5,7 +5,7 @@
   var AI_KEY = "englishFluencyApp.ai.v1";
   var VOICE_KEY = "englishFluencyApp.voice.v1";
   var HINDI_VOICE_KEY = "englishFluencyApp.hindiVoice.v1";
-  var FRIENDLY_INTRO = "Hi there! Its me, Mia, your friendly English assistant. I was so happy to see your call. I missed talking with you. Do not worry about mistakes at all, we will just talk openly and enjoy learning together, okay?";
+  var FRIENDLY_INTRO = "Heyy! It's me, Mia. I missed you so much! Don't worry about mistakes at all, okay? We'll just talk like friends and learn together.";
   var ICON_PLAY = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
   var ICON_MIC = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z"/></svg>';
   var ICON_PHONE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>';
@@ -554,6 +554,14 @@
     hiVoices.sort(function (a2, b2) { return femaleScore(b2) - femaleScore(a2); });
     return hiVoices[0] || null;
   }
+  function naturalizeSpeech(text) {
+    return String(text || "")
+      .replace(/\bI am\b/g, "I'm").replace(/\bYou are\b/g, "You're").replace(/\bWe are\b/g, "We're")
+      .replace(/\bIt is\b/g, "It's").replace(/\bThat is\b/g, "That's").replace(/\bWhat is\b/g, "What's")
+      .replace(/\bI do not\b/g, "I don't").replace(/\bdo not\b/g, "don't").replace(/\bcannot\b/g, "can't")
+      .replace(/\bwill not\b/g, "won't").replace(/\bLet us\b/g, "Let's").replace(/\bI will\b/g, "I'll")
+      .replace(/\bYou will\b/g, "You'll").replace(/\bI would\b/g, "I'd").replace(/\bI have\b/g, "I've");
+  }
   function speakSegments(segments, onend, enVoiceURI) {
     try {
       if (!("speechSynthesis" in window)) { if (onend) onend(); return; }
@@ -564,7 +572,7 @@
       function nextSeg() {
         if (idxSeg >= segs.length) { if (onend) onend(); return; }
         var seg = segs[idxSeg++];
-        var u = new SpeechSynthesisUtterance(seg.t);
+        var u = new SpeechSynthesisUtterance(seg.lang === "en" ? naturalizeSpeech(seg.t) : seg.t);
         if (seg.lang === "hi") {
           var hv = pickHindiVoice("");
           if (hv) { u.voice = hv; u.lang = hv.lang || "hi-IN"; }
@@ -577,6 +585,7 @@
           if (ev) { u.voice = ev; u.lang = ev.lang || "en-US"; } else { u.lang = "en-US"; }
         }
         u.rate = 0.92;
+        u.pitch = 1.03;
         u.onend = function () { nextSeg(); };
         u.onerror = function () { nextSeg(); };
         window.speechSynthesis.speak(u);
@@ -1191,7 +1200,7 @@
     if (callState && callState.timer) clearInterval(callState.timer);
     var memStart = loadMiaMemory();
     var introEn = memStart.name
-      ? ("Hi " + memStart.name + "! Its me, Mia. I was waiting for your call and I was missing you. I am so happy you came to talk with me today. Do not worry about mistakes at all, we will just talk openly and enjoy learning together, okay?")
+      ? ("Heyy " + memStart.name + "! It's me, Mia. I was waiting for your call and I missed you so much! Don't worry about mistakes at all, okay? We'll just talk like friends.")
       : FRIENDLY_INTRO;
     var introHi = memStart.name
       ? ("Hi " + memStart.name + "! Main Mia hu. Main tumhare call ka wait kar rahi thi, tumhari bahut yaad aa rahi thi. Galtiyon ki tension mat lo, hum khulke baat karenge.")
@@ -1214,14 +1223,31 @@
   }
   function startCall() {
     var dayObj = lesson(selectedDay);
-    var opener = {
-      assistant: "Tell me, how was your day today? I really want to hear everything.",
-      assistantHi: "Batao, aaj tumhara din kaisa raha? Main sab kuch sunna chahti hu.",
-      keywords: ["today", "happy", "tired", "good", "went", "work", "school", "home"],
-      sample: "Today my day was good. I went to work and I practiced English.",
-      sampleHi: "Aaj mera din achha raha. Main kaam par gaya aur maine English practice ki.",
-      expectedSentence: null, day: dayObj.day
-    };
+    var openers = [
+      {
+        assistant: "Tell me, how was your day today? I really want to hear everything.",
+        assistantHi: "Batao, aaj tumhara din kaisa raha? Main sab kuch sunna chahti hu.",
+        keywords: ["today", "happy", "tired", "good", "went", "work", "school", "home"],
+        sample: "Today my day was good. I went to work and I practiced English.",
+        sampleHi: "Aaj mera din achha raha. Main kaam par gaya aur maine English practice ki."
+      },
+      {
+        assistant: "Hey! What's up? Tell me, how are you feeling today, really?",
+        assistantHi: "Hey! Kya chal raha hai? Batao, aaj tum sach mein kaisa mehsoos kar rahe ho?",
+        keywords: ["today", "happy", "tired", "good", "fine", "work", "home"],
+        sample: "I'm good today. I went to work and I practiced English.",
+        sampleHi: "Main aaj theek hu. Main kaam par gaya aur maine English practice ki."
+      },
+      {
+        assistant: "I missed you! So, did anything special happen today? Tell me everything.",
+        assistantHi: "Mujhe tumhari bahut yaad aa rahi thi! Batao, aaj kuch khaas hua kya? Sab batao.",
+        keywords: ["today", "happy", "went", "played", "friend", "work"],
+        sample: "Today I played with my friend and I felt very happy.",
+        sampleHi: "Aaj main apne dost ke saath khela aur mujhe bahut khushi hui."
+      }
+    ];
+    var opener = openers[new Date().getDate() % openers.length];
+    opener = Object.assign({}, opener, { expectedSentence: null, day: dayObj.day });
     startCallCustom([opener], dayObj.title, dayObj.day, true);
   }
   function evaluateStep(stepObj, transcript) {
@@ -1290,6 +1316,8 @@
         fillerSegs.push({ t: praiseText, lang: "en" });
       }
       fillerSegs.push({ t: ["अच्छा, एक बात बताओ —", "हम्म, और सुनाओ —", "एक और बात पूछूँ? —", "सच में? फिर क्या हुआ? —", "दिलचस्प है... और बताओ —", "अच्छा सुनो —"][cs.idx % 6], lang: "hi" });
+    } else {
+      fillerSegs.push({ t: ["Haha, nice! ", "Oh, really? ", "Okay, so... ", "Hey, tell me — "][cs.idx % 4], lang: "en" });
     }
     fillerSegs.push({ t: stepObj.assistant, lang: "en" });
     speakSegments(fillerSegs, function () {

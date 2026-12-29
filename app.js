@@ -1185,6 +1185,7 @@
       callState.introSpoken = true;
       txtToSpeak = (callState.introText || FRIENDLY_INTRO) + " " + txtToSpeak;
     }
+    callState.lastMiaText = txtToSpeak;
     speakText(txtToSpeak, function () {
       if (!callState || !callState.active || callState.phase === "done") return;
       startCallListening(0);
@@ -1320,6 +1321,7 @@
       fillerSegs.push({ t: ["Haha, nice! ", "Oh, really? ", "Okay, so... ", "Hey, tell me — "][cs.idx % 4], lang: "en" });
     }
     fillerSegs.push({ t: stepObj.assistant, lang: "en" });
+    cs.lastMiaText = (praiseText ? praiseText + " " : "") + stepObj.assistant;
     speakSegments(fillerSegs, function () {
       if (!callState || !callState.active || callState.phase === "done") return;
       startCallListening(0);
@@ -1955,6 +1957,7 @@
     callState.statusText = "Mia samjha rahi hai... suno";
     callState.currentIssues = null;
     renderCall();
+    callState.lastMiaText = stepObj.assistant;
     speakSegments([
       { t: "No problem at all. Let me explain slowly.", lang: "en" },
       { t: "मैंने पूछा:", lang: "hi" },
@@ -2042,6 +2045,7 @@
       segsAns.push({ t: ansEn, lang: "en" });
     }
     segsAns.push({ t: fu.assistant, lang: "en" });
+    cs.lastMiaText = ansEn + " " + fu.assistant;
     speakSegments(segsAns, function () {
       if (callState && callState.active && callState.phase === "speaking") startCallListening(0);
     });
@@ -2051,6 +2055,12 @@
   }
   function startCallListening(retries) {
     if (!callState || !callState.active || callState.phase === "done" || callState.phase === "checking") return;
+    try {
+      if (window.speechSynthesis && window.speechSynthesis.speaking) {
+        setTimeout(function () { startCallListening(retries); }, 600);
+        return;
+      }
+    } catch (e) {}
     if (!SR) {
       callState.selfFallback = true;
       callState.phase = "ready";
@@ -2101,6 +2111,10 @@
     var idx = cs.idx;
     var stepObj = cs.steps[idx];
     if (!stepObj) return Promise.resolve();
+    if (!cs.repeatPhrase && cs.lastMiaText && transcript && normalize(transcript).length >= 8 && wordOverlap(cs.lastMiaText, transcript) >= 85) {
+      startCallListening(0);
+      return Promise.resolve();
+    }
     pushLog("user", transcript && transcript.trim() ? transcript : "(kuchh nahi bola)");
     detectMemory(cs, transcript || "");
     rememberFromText(transcript || "");
@@ -2116,6 +2130,7 @@
         cs.phase = "ready";
         cs.statusText = "Ab tum wahi English mein bolo";
         renderCall();
+        cs.lastMiaText = ans.english + " " + (ans.exampleEn || "");
         speakTranslationAnswer(ans, function () { startCallListening(0); });
         setTimeout(function () { if (callState && callState.active && callState.phase === "ready") startCallListening(0); }, 12000);
       }).catch(function () {
@@ -2134,6 +2149,7 @@
         cs.phase = "speaking";
         cs.statusText = "Mia bol rahi hai... suno";
         renderCall();
+        cs.lastMiaText = stepObj.assistant;
         speakText("Perfect! Bilkul sahi bola. " + stepObj.assistant, function () {
           if (callState && callState.active && callState.phase === "speaking") { startCallListening(0); }
         });
@@ -2165,6 +2181,7 @@
         cs.phase = "speaking";
         cs.statusText = "Mia bol rahi hai... suno";
         renderCall();
+        cs.lastMiaText = suggestedFree + " " + fuFreeHindi.assistant;
         speakSegments([
           { t: "अच्छा! English में हम ऐसे बोलेंगे:", lang: "hi" },
           { t: suggestedFree, lang: "en" },
@@ -2188,6 +2205,7 @@
           cs.phase = "ready";
           cs.statusText = "Mia ne samjhaya — ab English mein bolo";
           renderCall();
+          cs.lastMiaText = suggestedEnNow;
           speakSegments([
             { t: "क्या तुम ये बोलना चाहते हो:", lang: "hi" },
             { t: transcript, lang: hindiDomNow ? "hi" : "en" },
@@ -2284,6 +2302,7 @@
       cs.statusText = "Ek correction hai - sahi sentence suno, phir dobara bolo";
       pushLog("correction", "", "", correctionHTML(toRecord, stepObj));
       renderCall();
+      cs.lastMiaText = stepObj.sample || "";
       speakSegments([
         { t: "हम्म, लगभग सही था! बस एक छोटा सा word ठीक करना है —", lang: "hi" },
         { t: stepObj.sample || "", lang: "en" },
@@ -2649,6 +2668,7 @@
       callState.phase = "speaking";
       callState.statusText = "Mia dheere bol rahi hai... suno";
       renderCall();
+      callState.lastMiaText = stpR.assistant;
       speakText(stpR.assistant, function () {
         if (callState && callState.active && callState.phase === "speaking") { startCallListening(0); }
       }, "", 0.62);

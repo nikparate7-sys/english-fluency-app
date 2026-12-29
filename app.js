@@ -1340,7 +1340,17 @@
     "bada": "big", "badi": "big", "chhota": "small", "chhoti": "small", "accha": "good", "achha": "good", "bura": "bad", "garam": "hot", "thanda": "cold", "naya": "new", "nayee": "new", "purana": "old", "khush": "happy", "dukhi": "sad", "thaka": "tired", "bhooka": "hungry", "pyasa": "thirsty", "sundar": "beautiful", "mehenga": "expensive", "sasta": "cheap", "aasan": "easy", "mushkil": "difficult", "tez": "fast",
     "aaj": "today", "subah": "morning", "dopahar": "afternoon", "shaam": "evening", "raat": "night", "abhi": "now", "roz": "every day", "kabhi": "sometimes", "phir": "then",
     "kahan": "where", "kab": "when", "kyun": "why", "kyon": "why", "kaise": "how", "kitna": "how much", "kitne": "how many", "kaun": "who", "kya": "what",
-    "bahut": "very", "thoda": "a little", "zyada": "more", "kam": "less", "saath": "together", "akela": "alone", "taiyaar": "ready", "busy": "busy", "free": "free", "sahi": "correct", "galat": "wrong", "mushkil2": "difficult"
+    "bahut": "very", "thoda": "a little", "zyada": "more", "kam": "less", "saath": "together", "akela": "alone", "taiyaar": "ready", "busy": "busy", "free": "free", "sahi": "correct", "galat": "wrong", "mushkil2": "difficult",
+    "mujhe": "me", "tumhe": "you", "aapko": "you", "mera": "my", "meri": "my", "tumhara": "your", "tumhari": "your", "uska": "his", "uski": "his", "hamara": "our", "iska": "its",
+    "sir": "head", "pet": "stomach", "daant": "tooth", "kaan": "ear", "haath": "hand", "pair": "foot", "aankh": "eye", "naak": "nose", "munh": "mouth", "baal": "hair", "gardan": "neck", "kamar": "back", "ungli": "finger", "khoon": "blood", "bukhar": "fever", "bukhaar": "fever", "khaansi": "cough", "zukam": "cold", "ulti": "vomit", "dard": "pain", "sehat": "health", "dawai": "medicine",
+    "rasoi": "kitchen", "bathroom": "bathroom", "aaina": "mirror", "laptop": "laptop", "computer": "computer", "charger": "charger", "battery": "battery", "signal": "signal", "network": "network", "internet": "internet", "password": "password", "camera": "camera", "photo": "photo", "video": "video", "screen": "screen", "button": "button", "taar": "wire", "bijli": "electricity", "batti": "light", "pankha": "fan", "gaadi": "car", "jahaz": "ship", "hawai jahaz": "airplane", "sadak": "road", "rasta": "way", "pul": "bridge", "nadi": "river", "talab": "pond", "samundar": "sea", "pahaad": "mountain", "ped": "tree", "phool": "flower", "patta": "leaf", "mitti": "soil", "ret": "sand", "baarish": "rain", "barf": "snow", "hawa": "wind", "mausam": "weather", "garmi": "heat", "sardi": "cold", "dhoop": "sunlight",
+    "daal": "dal", "aata": "flour", "cheeni": "sugar", "namak": "salt", "tel": "oil", "ghee": "ghee", "masala": "spice", "aam": "mango", "seb": "apple", "kela": "banana", "santra": "orange", "angoor": "grapes", "tarbooz": "watermelon", "kharbooz": "melon", "aloo": "potato", "pyaaz": "onion", "tamatar": "tomato", "adrak": "ginger", "lehsun": "garlic", "machli": "fish", "murgi": "chicken", "dahi": "curd", "makkhan": "butter", "paneer": "paneer", "samosa": "samosa",
+    "dada": "grandfather", "dadi": "grandmother", "nana": "grandfather", "nani": "grandmother", "chacha": "uncle", "chachi": "aunt", "mama": "uncle", "mami": "aunt", "mausa": "uncle", "mausi": "aunt", "pati": "husband", "patni": "wife", "beta": "son", "beti": "daughter", "pota": "grandson", "padosi": "neighbor", "mehman": "guest", "maalik": "owner", "sipahi": "soldier", "vakil": "lawyer", "kisan": "farmer", "badhai": "carpenter", "lohar": "blacksmith", "sunar": "goldsmith", "dhobi": "washerman", "naai": "barber", "darzi": "tailor", "halwai": "sweet maker",
+    "padhai": "study", "college": "college", "university": "university", "class": "class", "vidyarthi": "student", "pariksha": "exam", "homework": "homework", "sawal": "question", "jawab": "answer", "bhasha": "language", "shabd": "word", "vaakya": "sentence", "kahani": "story", "khabar": "news", "akhbaar": "newspaper", "patra": "letter", "daftar": "office", "meeting": "meeting", "tankhwah": "salary", "bank": "bank", "khata": "account", "bachat": "savings", "udhaar": "loan", "karz": "loan", "keemat": "price", "daam": "price", "chhoot": "discount", "grahak": "customer", "khariddaar": "buyer",
+    "gussa": "angry", "naraaz": "upset", "pareshan": "worried", "dar": "afraid", "shant": "calm", "excited": "excited", "majedaar": "fun", "boring": "boring", "thanda2": "cold",
+    "letna": "lie down", "tairna": "swim", "gaana": "song", "naachna": "dance", "koodna": "jump", "girna": "fall", "uthana": "pick up", "rakhna": "keep", "bhoolna": "forget", "yaad karna": "remember", "jaanna": "know", "sochna": "think", "dikhana": "show", "sunana": "tell", "kehna": "say", "puchna": "ask", "lana": "bring", "chhodna": "leave", "jeena": "live", "gaana2": "sing",
+    "kal": "tomorrow", "ek": "one", "do": "two", "teen": "three", "minute": "minute", "ghanta": "hour", "hafta": "week", "mahina": "month", "saal": "year", "din": "day", "pehle": "before", "baad": "after", "beech": "between", "paas": "near", "andar": "inside", "bahar": "outside", "upar": "above", "neeche": "below", "peeche": "behind", "aage": "ahead", "left": "left", "right": "right", "seedha": "straight",
+    "cricket": "cricket", "football": "football", "hockey": "hockey", "movie": "movie", "music": "music", "dance": "dance", "gaana2": "sings", "rasoi2": "kitchen"
   };
   var HINDI_PHRASES = [
     ["vahan jana", "vahan jaana", "go there", "I want to go there.", "Main wahan jaana chahta hu."],
@@ -1384,10 +1394,31 @@
     ["mujhe kaam hai", "mujhe kaam hai", "I have work", "I have work today.", "Mujhe aaj kaam hai."],
     ["mujhe madad chahiye", "mujhe madad chahiye", "I need help", "I need your help, please.", "Mujhe aapki madad chahiye."],
     ["maine khana kha liya", "maine khana kha liya", "I have eaten my food", "I have eaten my food. It was tasty.", "Maine khana kha liya. Woh swad tha."],
-    ["vahaan jana", "vahaan jaana", "go there", "I want to go there.", "Main wahan jaana chahta hu."]
+    ["vahaan jana", "vahaan jaana", "go there", "I want to go there.", "Main wahan jaana chahta hu."],
+    ["tum kya kar rahe ho", "tum kya kar rahe ho", "What are you doing?", "What are you doing today?", "Tum aaj kya kar rahe ho?"],
+    ["aap kya kar rahe ho", "aap kya kar rahe ho", "What are you doing?", "What are you doing today, sir?", "Sir, aap aaj kya kar rahe hain?"],
+    ["mujhe ye nahi pata", "mujhe ye nahi pata", "I do not know this", "I do not know this word.", "Mujhe ye word nahi pata."],
+    ["iska matlab kya hai", "iska matlab kya hai", "What is the meaning of this?", "What is the meaning of this word?", "Is shabd ka matlab kya hai?"],
+    ["ye kya hai", "ye kya hai", "What is this?", "What is this?", "Ye kya hai?"],
+    ["tum kab aaoge", "tum kab aaoge", "When will you come?", "When will you come tomorrow?", "Tum kal kab aaoge?"],
+    ["tum kab jaoge", "tum kab jaoge", "When will you go?", "When will you go to school?", "Tum school kab jaoge?"],
+    ["mujhe aapse baat karni hai", "mujhe aapse baat karni hai", "I want to talk with you", "I want to talk with you.", "Mujhe aapse baat karni hai."],
+    ["meri tabiyat kharab hai", "meri tabiyat kharab hai", "I am not feeling well", "I am not feeling well today.", "Main aaj theek mahsus nahi kar raha hu."],
+    ["mujhe bukhar hai", "mujhe bukhar hai", "I have a fever", "I have a fever today.", "Mujhe aaj bukhar hai."],
+    ["sir me dard hai", "sir me dard hai", "I have a headache", "I have a headache today.", "Mere sir mein dard hai."],
+    ["pet me dard hai", "pet me dard hai", "I have a stomachache", "I have a stomachache today.", "Mere pet mein dard hai."],
+    ["tumhe kya chahiye", "tumhe kya chahiye", "What do you want?", "What do you want?", "Tumhe kya chahiye?"],
+    ["mujhe kya karna chahiye", "mujhe kya karna chahiye", "What should I do?", "What should I do now?", "Mujhe abhi kya karna chahiye?"],
+    ["ye bahut mehenga hai", "ye bahut mehenga hai", "This is very expensive", "This shirt is very expensive.", "Ye shirt bahut mehenga hai."],
+    ["ye bahut sasta hai", "ye bahut sasta hai", "This is very cheap", "This book is very cheap.", "Ye kitab bahut sasti hai."],
+    ["mujhe rasta nahi pata", "mujhe rasta nahi pata", "I do not know the way", "I do not know the way to the market.", "Mujhe bazaar ka rasta nahi pata."],
+    ["main kal aaunga", "main kal aaunga", "I will come tomorrow", "I will come tomorrow morning.", "Main kal subah aaunga."],
+    ["main kal ja raha hu", "main kal ja raha hu", "I am going tomorrow", "I am going to the market tomorrow.", "Main kal bazaar ja raha hu."],
+    ["mujhe neend nahi aa rahi", "mujhe neend nahi aa rahi", "I cannot sleep", "I cannot sleep today.", "Mujhe aaj neend nahi aa rahi hai."],
+    ["aap kahan se aaye ho", "aap kahan se aaye ho", "Where are you from?", "Sir, where are you from?", "Sir, aap kahan se aaye hain?"]
   ];
-  var HINDI_VARIANT = { vaha: "wahan", vahan: "wahan", jaana: "jana", jaane: "jana", jane: "jana", janeko: "jana", jaa: "jana", ja: "jana", jaunga: "jana", jaoge: "jana", rahe: "raha", rahi: "raha", hoon: "hu", hun: "hu", hain: "hai", he: "hai", kehate: "kehte", mein: "me", mai: "me", kha: "khana", khaana: "khana", khane: "khana", pi: "peena", peene: "peena", dekh: "dekhna", sun: "sunna", bol: "bolna", padh: "padhna", likh: "likhna", khel: "khelna", kar: "karna", seekh: "seekhna", gaya: "gaya", gayi: "gaya", gaye: "gaya", aa: "aana", aane: "aana", aana: "aana" };
-  var HINDI_FILLER = { kya: 1, kehte: 1, kahte: 1, bolte: 1, bolenge: 1, bolna: 0, english: 1, inglish: 1, batao: 1, bataiye: 1, bata: 1, bolo: 1, isko: 1, ise: 1, isse: 1, usko: 1, use: 1, usse: 1, ko: 1, ka: 1, ki: 1, ke: 1, ye: 1, yeh: 1, me: 1, hai: 1 };
+  var HINDI_VARIANT = { vaha: "wahan", vahan: "wahan", jaana: "jana", jaane: "jana", jane: "jana", janeko: "jana", jaa: "jana", jata: "jana", jati: "jana", jate: "jana", ata: "aana", ati: "aana", aata: "aana", aati: "aana", khata: "khana", khati: "khana", khate: "khana", pita: "peena", piti: "peena", pite: "peena", dekhta: "dekhna", dekhti: "dekhna", dekho: "dekhna", sunta: "sunna", sunti: "sunna", suno: "sunna", bolta: "bolna", bolti: "bolna", padhta: "padhna", padhti: "padhna", likhta: "likhna", likhti: "likhna", karta: "karna", karti: "karna", karte: "karna", khelta: "khelna", khelti: "khelna", seekhta: "seekhna", seekhti: "seekhna", ja: "jana", jaunga: "jana", jaoge: "jana", rahe: "raha", rahi: "raha", hoon: "hu", hun: "hu", hain: "hai", he: "hai", kehate: "kehte", mein: "me", mai: "me", kha: "khana", khaana: "khana", khane: "khana", pi: "peena", peene: "peena", dekh: "dekhna", sun: "sunna", bol: "bolna", padh: "padhna", likh: "likhna", khel: "khelna", kar: "karna", seekh: "seekhna", gaya: "gaya", gayi: "gaya", gaye: "gaya", aa: "aana", aane: "aana", aana: "aana" };
+  var HINDI_FILLER = { kya: 1, kehte: 1, kahte: 1, bolte: 1, bolenge: 1, bolna: 0, english: 1, inglish: 1, batao: 1, bataiye: 1, bata: 1, bolo: 1, isko: 1, ise: 1, isse: 1, usko: 1, use: 1, usse: 1, ko: 1, ka: 1, ki: 1, ke: 1, ye: 1, yeh: 1, me: 1 };
   function canonicalHindiTokens(tk) {
     var out = [];
     tk.forEach(function (w) {
@@ -1402,7 +1433,9 @@
     HINDI_PHRASE_MAP = {};
     HINDI_PHRASES.forEach(function (p) {
       var key = canonicalHindiTokens(tokens(p[0])).join(" ");
-      if (key && !HINDI_PHRASE_MAP[key]) HINDI_PHRASE_MAP[key] = p;
+      var ktoks = key ? key.split(" ") : [];
+      var degenerate = ktoks.length > 0 && ktoks.every(function (w) { return ["hai", "me", "hu", "ho"].indexOf(w) !== -1; });
+      if (key && !degenerate && !HINDI_PHRASE_MAP[key]) HINDI_PHRASE_MAP[key] = p;
     });
     return HINDI_PHRASE_MAP;
   }
@@ -1464,6 +1497,13 @@
     else if (rIdx + 1 < nt.length && nt[rIdx + 1] !== "hu" && nt[rIdx + 1] !== "ho" && nt[rIdx + 1] !== "hoon") return null;
     var verbToks = nt.slice(1, rIdx);
     if (!verbToks.length) return null;
+    var timeToksP1 = [];
+    var coreVerbToks = [];
+    verbToks.forEach(function (w) {
+      if (["aaj", "kal", "subah", "dopahar", "shaam", "raat", "abhi"].indexOf(w) !== -1) timeToksP1.push(w);
+      else coreVerbToks.push(w);
+    });
+    if (coreVerbToks.length) verbToks = coreVerbToks;
     if (["kahan", "kaise", "kab", "kyun", "kya"].indexOf(verbToks[0]) !== -1) return null;
     var baseEn = verbPhraseMap()[canonicalHindiTokens(verbToks).join(" ")] || null;
     if (!baseEn) {
@@ -1471,13 +1511,164 @@
       if (!looked) return null;
       baseEn = looked.en;
     }
-    var enFull = SUBJ[nt[0]][0] + " " + (was ? "was" : SUBJ[nt[0]][1]) + " " + ingPhrase(baseEn);
+    var timeEnP1 = timeToksP1.map(function (tw) {
+      if (tw === "aaj") return "today";
+      if (tw === "kal") return was ? "yesterday" : "tomorrow";
+      if (tw === "subah") return "in the morning";
+      if (tw === "dopahar") return "in the afternoon";
+      if (tw === "shaam") return "in the evening";
+      if (tw === "raat") return was ? "last night" : "at night";
+      if (tw === "abhi") return "now";
+      return "";
+    }).filter(Boolean).join(" ");
+    var enFull = SUBJ[nt[0]][0] + " " + (was ? "was" : SUBJ[nt[0]][1]) + " " + ingPhrase(baseEn) + (timeEnP1 ? " " + timeEnP1 : "");
     var displayHi = nt.slice(0, rIdx + 2).join(" ");
     return { english: enFull, hindi: displayHi, exampleEn: enFull + ".", exampleHi: displayHi + ".", mode: "pattern" };
+  }
+  var HINDI_PAST_VERB = { gaya: "went", gayi: "went", gaye: "went", aaya: "came", aayi: "came", aaye: "came", khaya: "ate", khayi: "ate", khaye: "ate", piya: "drank", pee: "drank", dekha: "saw", dekhi: "saw", suna: "heard", suni: "heard", khela: "played", kheli: "played", padha: "read", padhi: "read", likha: "wrote", likhi: "wrote", bola: "spoke", boli: "spoke", kharida: "bought", kharidi: "bought", diya: "gave", liya: "took", liye: "took", mila: "met", mili: "met", kiya: "did", ki: "did", hua: "happened", hui: "happened", soya: "slept", utha: "woke up", nahaya: "took a bath", bheja: "sent", bulaya: "called", jeeta: "won" };
+  var HINDI_FUTURE_VERB = { jaunga: "will go", jaungi: "will go", jayega: "will go", jayegi: "will go", jaoge: "will go", aunga: "will come", aaungi: "will come", aayega: "will come", aayegi: "will come", aaoge: "will come", khaunga: "will eat", khaungi: "will eat", khayega: "will eat", khayegi: "will eat", peeunga: "will drink", peeyega: "will drink", dekhunga: "will watch", dekhega: "will watch", sununga: "will listen", bolunga: "will speak", padhunga: "will read", likhunga: "will write", karunga: "will do", karega: "will do", khelunga: "will play", milunga: "will meet", dunga: "will give", dega: "will give", lunga: "will take", lega: "will take", seekhunga: "will learn", miloge: "will meet", aaoge: "will come", karoge: "will do", doge: "will give", loge: "will take", bologe: "will speak", padhoge: "will read", dekhoge: "will watch", sunoge: "will listen", seekhoge: "will learn", khelge: "will play", kheloge: "will play" };
+  function placeToPhrase(enObj) {
+    var m = { market: "to the market", hospital: "to the hospital", station: "to the station", park: "to the park", library: "to the library", mall: "to the mall", hotel: "to the hotel", temple: "to the temple", village: "to the village", "police station": "to the police station", school: "to school", office: "to office", home: "home" };
+    return m[String(enObj || "").toLowerCase()] || null;
+  }
+  function convertHindiSentence(ntRaw) {
+    var nt = ntRaw.slice();
+    while (nt.length && ["batao", "bataiye", "me", "mein", "english", "inglish", "ko"].indexOf(nt[nt.length - 1]) !== -1) nt.pop();
+    if (!nt.length) return null;
+    function tr2(toks) {
+      var a = lookupHindiContent(toks);
+      return a ? a.en : null;
+    }
+    function timeSuffix(toks, wasPast) {
+      return toks.map(function (tw) {
+        if (tw === "aaj") return "today";
+        if (tw === "kal") return wasPast ? "yesterday" : "tomorrow";
+        if (tw === "subah") return "in the morning";
+        if (tw === "dopahar") return "in the afternoon";
+        if (tw === "shaam") return "in the evening";
+        if (tw === "raat") return wasPast ? "last night" : "at night";
+        if (tw === "abhi") return "now";
+        return "";
+      }).filter(Boolean).join(" ");
+    }
+    function splitTime(toks) {
+      var timeT = [], core = [];
+      toks.forEach(function (w) {
+        if (["aaj", "kal", "subah", "dopahar", "shaam", "raat", "abhi"].indexOf(w) !== -1) timeT.push(w);
+        else core.push(w);
+      });
+      return { time: timeT, core: core };
+    }
+    var pIdx = nt.indexOf("pasand");
+    if (pIdx > 0) {
+      var subjMapP = { mujhe: "I", mujhko: "I", tumhe: "You", tumko: "You", aapko: "You", use: "He", usko: "He" };
+      var subjEnP = subjMapP[nt[0]];
+      if (subjEnP) {
+        var negP = nt[pIdx + 1] === "nahi";
+        var objEnP = tr2(nt.slice(1, pIdx));
+        if (objEnP) {
+          var likeVerb = negP ? (subjEnP === "He" ? "does not like" : "do not like") : (subjEnP === "He" ? "likes" : "like");
+          var enPas = subjEnP + " " + likeVerb + " " + objEnP;
+          return { english: enPas, hindi: nt.join(" "), exampleEn: enPas + ".", exampleHi: nt.join(" ") + ".", mode: "pattern" };
+        }
+      }
+    }
+    var qMap = { kya: "What", kahan: "Where", kab: "When", kaise: "How", kyun: "Why" };
+    var rIdxQ = -1;
+    for (var qi = 1; qi < nt.length; qi++) { if (nt[qi] === "raha" || nt[qi] === "rahi" || nt[qi] === "rahe") { rIdxQ = qi; break; } }
+    if (rIdxQ > 1) {
+      var qWord = null;
+      for (var qq = 0; qq < nt.length; qq++) { if (qMap[nt[qq]]) { qWord = nt[qq]; break; } }
+      var subjMapQ = { tum: "You", aap: "You", main: "I", mai: "I", mujhe: "I", wo: "He", woh: "He", hum: "We" };
+      var subjEnQ = null, subjIdxQ = -1;
+      for (var sq = 0; sq < nt.length; sq++) { if (subjMapQ[nt[sq]]) { subjEnQ = subjMapQ[nt[sq]]; subjIdxQ = sq; break; } }
+      if (qWord && subjEnQ) {
+        var beQ = subjEnQ === "I" ? "am" : subjEnQ === "He" ? "is" : "are";
+        var verbTokQ = nt[rIdxQ - 1];
+        var verbAnsQ = verbTokQ ? lookupHindiContent([verbTokQ]) : null;
+        if (verbAnsQ) {
+          var objToksQ = nt.slice(subjIdxQ + 1, rIdxQ - 1).filter(function (w) { return !qMap[w]; });
+          var splitQ = splitTime(objToksQ);
+          var objEnQ = splitQ.core.length ? tr2(splitQ.core) : null;
+          var timeEnQ = timeSuffix(splitQ.time, false);
+          var enQ = qMap[qWord] + " " + beQ + " " + subjEnQ + " " + ingPhrase(verbAnsQ.en) + (objEnQ ? " " + objEnQ : "") + (timeEnQ ? " " + timeEnQ : "") + "?";
+          return { english: enQ, hindi: nt.join(" "), exampleEn: enQ, exampleHi: nt.join(" ") + "?", mode: "pattern" };
+        }
+      }
+    }
+    var PAST_SUBJ = { main: "I", mai: "I", maine: "I", mujhe: "I", tum: "You", tumne: "You", aap: "You", aapne: "You", wo: "He", woh: "He", usne: "He", hum: "We", humne: "We", unhone: "They" };
+    var pastIdx = -1, pastTok = null;
+    for (var pi = nt.length - 1; pi >= 1; pi--) { if (HINDI_PAST_VERB[nt[pi]]) { pastTok = nt[pi]; pastIdx = pi; break; } }
+    if (pastTok && PAST_SUBJ[nt[0]]) {
+      var splitP = splitTime(nt.slice(1, pastIdx));
+      var objEnPast = splitP.core.length ? tr2(splitP.core) : null;
+      var pastEn = HINDI_PAST_VERB[pastTok];
+      var objPhrasePast = objEnPast || "";
+      if (objEnPast && ["went", "came"].indexOf(pastEn) !== -1) {
+        var pp = placeToPhrase(objEnPast);
+        if (pp) objPhrasePast = pp;
+      }
+      var timeEnPast = timeSuffix(splitP.time, true);
+      var enPastFull = PAST_SUBJ[nt[0]] + " " + pastEn + (objPhrasePast ? " " + objPhrasePast : "") + (timeEnPast ? " " + timeEnPast : "");
+      return { english: enPastFull, hindi: nt.join(" "), exampleEn: enPastFull + ".", exampleHi: nt.join(" ") + ".", mode: "pattern" };
+    }
+    var FUT_SUBJ = { main: "I", mai: "I", mujhe: "I", tum: "You", aap: "You", wo: "He", woh: "He", hum: "We" };
+    var futTok = nt[nt.length - 1];
+    if (HINDI_FUTURE_VERB[futTok] && FUT_SUBJ[nt[0]]) {
+      var splitF = splitTime(nt.slice(1, nt.length - 1));
+      var futEn = HINDI_FUTURE_VERB[futTok];
+      var qTokF = null;
+      splitF.core = splitF.core.filter(function (w) {
+        if (qMap[w] && !qTokF) { qTokF = w; return false; }
+        return true;
+      });
+      var objEnF = splitF.core.length ? tr2(splitF.core) : null;
+      var objPhraseF = objEnF || "";
+      if (objEnF && (futEn === "will go" || futEn === "will come")) {
+        var pf2 = placeToPhrase(objEnF);
+        if (pf2) objPhraseF = pf2;
+      }
+      var timeEnF = timeSuffix(splitF.time, false);
+      if (qTokF) {
+        var futParts = futEn.split(" ");
+        var enQFut = qMap[qTokF] + " " + futParts[0] + " " + (FUT_SUBJ[nt[0]] === "I" ? "I" : FUT_SUBJ[nt[0]].toLowerCase()) + " " + futParts.slice(1).join(" ") + (objPhraseF ? " " + objPhraseF : "") + (timeEnF ? " " + timeEnF : "") + "?";
+        return { english: enQFut, hindi: nt.join(" "), exampleEn: enQFut, exampleHi: nt.join(" ") + "?", mode: "pattern" };
+      }
+      var enFut = FUT_SUBJ[nt[0]] + " " + futEn + (objPhraseF ? " " + objPhraseF : "") + (timeEnF ? " " + timeEnF : "");
+      return { english: enFut, hindi: nt.join(" "), exampleEn: enFut + ".", exampleHi: nt.join(" ") + ".", mode: "pattern" };
+    }
+    if ((nt[0] === "ye" || nt[0] === "yeh") && (nt[nt.length - 1] === "hai" || nt[nt.length - 1] === "hain")) {
+      var coreE = nt.slice(1, nt.length - 1);
+      var negE = coreE.indexOf("nahi") !== -1;
+      coreE = coreE.filter(function (w) { return w !== "nahi"; });
+      var objEE = tr2(coreE);
+      if (objEE) {
+        var enEx = "This is " + (negE ? "not " : "") + objEE;
+        return { english: enEx, hindi: nt.join(" "), exampleEn: enEx + ".", exampleHi: nt.join(" ") + ".", mode: "pattern" };
+      }
+    }
+    var IMP = { ruko: "Wait", suno: "Listen", dekho: "Look", samjhao: "Explain it to me", bolo: "Speak", chalo: "Let's go", aao: "Come", jao: "Go", khao: "Eat", piyo: "Drink", padho: "Read", likho: "Write" };
+    if (IMP[nt[0]]) {
+      var objImp = nt.length > 1 ? tr2(nt.slice(1)) : null;
+      var enImp = IMP[nt[0]] + (objImp ? " " + objImp : "") + (nt[0] === "chalo" ? "" : ".");
+      return { english: enImp, hindi: nt.join(" "), exampleEn: enImp, exampleHi: nt.join(" ") + ".", mode: "pattern" };
+    }
+    var lastImpTok = nt[nt.length - 1];
+    if (IMP[lastImpTok] && nt.length > 1) {
+      var objImp2 = tr2(nt.slice(0, nt.length - 1));
+      if (objImp2) {
+        var enImp2 = IMP[lastImpTok] + " " + objImp2 + ".";
+        return { english: enImp2, hindi: nt.join(" "), exampleEn: enImp2, exampleHi: nt.join(" ") + ".", mode: "pattern" };
+      }
+    }
+    return null;
   }
   function dictAnswerHindi(raw) {
     var nt = tokens(raw);
     if (!nt.length) return { english: "Please ask again", hindi: "", exampleEn: "Please ask again in Hindi.", exampleHi: "Kripya Hindi mein dobara puchho.", mode: "none" };
+    if (nt.join(" ") === "ye kya hai" || nt.join(" ") === "yeh kya hai") {
+      return { english: "What is this?", hindi: "ye kya hai", exampleEn: "What is this?", exampleHi: "Ye kya hai?", mode: "phrase" };
+    }
     if (nt[0] === "mujhe") {
       var chIdx = nt.indexOf("chahiye");
       if (chIdx > 1) {
@@ -1491,7 +1682,7 @@
     }
     var contentToks = canonicalHindiTokens(nt);
     var contentStr = contentToks.join(" ");
-    if (!contentToks.length) {
+    if (!contentToks.length || (contentToks.length === 1 && ["hai", "hu", "ho", "me"].indexOf(contentToks[0]) !== -1)) {
       return { english: "Tell me the Hindi word first", hindi: "Pehle Hindi word batao, phir main English bataungi. Jaise: vaha jana, bazaar, khana kha raha hu.", exampleEn: "Tell me the word in Hindi.", exampleHi: "Hindi mein word batao.", mode: "clarify" };
     }
     var map = hindiPhraseMap();
@@ -1501,9 +1692,11 @@
     }
     var prog = progressiveHindiAnswer(nt);
     if (prog) return prog;
+    var conv = convertHindiSentence(nt);
+    if (conv) return conv;
     var bestKey = "", bestEntry = null;
     Object.keys(map).forEach(function (k) {
-      if (contentStr.indexOf(k) !== -1 && k.length > bestKey.length) { bestKey = k; bestEntry = map[k]; }
+      if ((" " + contentStr + " ").indexOf(" " + k + " ") !== -1 && k.length > bestKey.length) { bestKey = k; bestEntry = map[k]; }
     });
     if (bestEntry) return { english: bestEntry[2], hindi: bestEntry[1], exampleEn: bestEntry[3], exampleHi: bestEntry[4], mode: "phrase" };
     var looked2 = lookupHindiContent(contentToks);

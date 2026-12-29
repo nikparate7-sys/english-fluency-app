@@ -547,7 +547,7 @@
     if (status) status.textContent = best ? ("Hindi voice: " + best.name + " (jab Hindi bolna hoga to ye chalegi)") : "Is device par Hindi voice nahi mili - phone ke Chrome mein milti hai, tab Mia sahi Hindi mein bolegi";
   }
   function yt(term) { return "https://www.youtube.com/results?search_query=" + encodeURIComponent(term); }
-  function startListening(onText, onError) {
+  function startListening(onText, onError, timeoutMs) {
     if (!SR) { onError("no"); return; }
     var settled = false;
     var rec = null;
@@ -556,7 +556,7 @@
       settled = true;
       try { if (rec) rec.stop(); } catch (e) {}
       onError("timeout");
-    }, 10000);
+    }, timeoutMs || 10000);
     function done(fn, arg) {
       if (settled) return;
       settled = true;
@@ -570,7 +570,10 @@
       rec.lang = "en-IN"; rec.interimResults = false; rec.maxAlternatives = 1;
       rec.onresult = function (ev) { done(onText, ev.results[0][0].transcript || ""); };
       rec.onerror = function () { done(onError, "err"); };
-      rec.onend = function () { clearTimeout(timer); if (recognizer === rec) recognizer = null; };
+      rec.onend = function () {
+        if (recognizer === rec) recognizer = null;
+        if (!settled) { settled = true; clearTimeout(timer); onError("timeout"); }
+      };
       rec.start();
     } catch (e) { done(onError, "err"); }
   }
@@ -997,7 +1000,7 @@
       var ai = aiSettings();
       var h = '<div class="card"><span class="badge blue">Day ' + dayObj.day + ' - ' + esc(dayObj.title) + '</span>' +
         '<h2 style="margin-top:10px;">Mia Se Call Par Baat Karo</h2>' +
-        '<p class="muted">Assistant English mein bolega, tum mic se jawab doge. Beech mein galti hui to call rukegi, assistant Hindi+English mix mein samjhayega, phir tum sahi bol kar aage badhoge. Galtiyan seedha Mistake Book mein jayengi aur kal ki practice wahi decide karegi. Aur sabse khaas baat - ye call apne aap khatam nahi hogi. Jab tak tum khud Call Band nahi karoge, Mia naye-naye sawal puchti rahegi aur khulke baat karti rahegi, bilkul ek achhi dost ki tarah. Bolte-bolte atko ya Hindi mein bolna chaaho to bhi tension nahi — Mia beech mein hi Hindi mein samjhakar English mein translate kar degi aur baat wahi se aage badhegi.</p>' +
+        '<p class="muted">Mia bolegi, phir mic apne aap sunega — tum bas jawab do, button dabane ki zaroorat nahi hai. Beech mein galti hui to call rukegi, assistant Hindi+English mix mein samjhayega, phir tum sahi bol kar aage badhoge. Galtiyan seedha Mistake Book mein jayengi aur kal ki practice wahi decide karegi. Aur sabse khaas baat - ye call apne aap khatam nahi hogi. Jab tak tum khud Call Band nahi karoge, Mia naye-naye sawal puchti rahegi aur khulke baat karti rahegi, bilkul ek achhi dost ki tarah. Bolte-bolte atko ya Hindi mein bolna chaaho to bhi tension nahi — Mia beech mein hi Hindi mein samjhakar English mein translate kar degi aur baat wahi se aage badhegi.</p>' +
         '<p><b>Scenario:</b> ' + esc(dayObj.title) + ' &nbsp; <b>Call mein sawal:</b> ' + steps.length + '</p>';
       if (!SR) h += '<p class="bad">Is browser mein mic (voice recognition) nahi mila. Chrome browser mein mic chalega. Abhi ke liye call mein khud check karne wale button milenge.</p>';
       h += '<div class="row"><button class="btn green" data-action="start-call" style="font-size:17px;padding:14px 22px;">' + ICON_PHONE + 'Mia Ko Call Karo</button>' +
@@ -1069,8 +1072,8 @@
         h2 += '<button class="btn green small" data-action="call-self" data-value="100">Maine sahi bola</button>' +
           '<button class="btn amber small" data-action="call-self" data-value="0">Mujhe abhi nahi aata</button>';
       } else {
-        var listening = cs.phase === "listening" || cs.phase === "checking";
-        h2 += '<button class="mic-big' + (cs.phase === "listening" ? " listening" : "") + '" data-action="call-mic" ' + (listening ? "disabled" : "") + '>' + ICON_MIC + (cs.phase === "listening" ? "Sun rahe hain... Bolo" : cs.phase === "feedback" ? "Dobara Bolo" : "Bolo — Jawab Do") + '</button>';
+        var pillText = cs.phase === "listening" ? "Mia sun rahi hai... Bolo" : cs.phase === "checking" ? "Check kar rahe hain..." : cs.phase === "feedback" ? "Correction suno..." : "Mia bol rahi hai... suno";
+        h2 += '<div class="mic-big' + (cs.phase === "listening" ? " listening" : "") + '" aria-live="polite">' + ICON_MIC + pillText + '</div>';
       }
       h2 += '<button class="btn amber" data-action="call-explain">Samajh Nahi Aaya — Samjhao</button>' +
         '<button class="btn secondary" data-action="call-repeat">Dheere Sunao</button>' +
@@ -1094,16 +1097,12 @@
     }
     speakText(txtToSpeak, function () {
       if (!callState || !callState.active || callState.phase === "done") return;
-      callState.phase = "ready";
-      callState.statusText = "Ab tum bolo - mic dabao";
-      renderCall();
+      startCallListening(0);
       if (done) done();
     });
     setTimeout(function () {
       if (callState && callState.active && callState.phase === "speaking") {
-        callState.phase = "ready";
-        callState.statusText = "Ab tum bolo - mic dabao";
-        renderCall();
+        startCallListening(0);
       }
     }, 4500);
   }
@@ -1195,10 +1194,10 @@
     renderCall();
     speakText((praiseText ? praiseText + " " : "") + stepObj.assistant, function () {
       if (!callState || !callState.active || callState.phase === "done") return;
-      callState.phase = "ready"; callState.statusText = "Ab tum bolo - mic dabao"; renderCall();
+      startCallListening(0);
     });
     setTimeout(function () {
-      if (callState && callState.active && callState.phase === "speaking") { callState.phase = "ready"; callState.statusText = "Ab tum bolo - mic dabao"; renderCall(); }
+      if (callState && callState.active && callState.phase === "speaking") { startCallListening(0); }
     }, 5000);
   }
   var MIA_MEMORY_KEY = "englishFluencyApp.miaMemory.v1";
@@ -1518,7 +1517,7 @@
       n.indexOf(" kya bolte ") !== -1 || n.indexOf(" english me batao ") !== -1 ||
       n.indexOf("ka matlab english") !== -1;
   }
-  function speakTranslationAnswer(ans) {
+  function speakTranslationAnswer(ans, onend) {
     speakSegments([
       { t: "Achha sawal! Iska English hoga:", lang: "hi" },
       { t: ans.english, lang: "en" },
@@ -1526,7 +1525,7 @@
       { t: ans.hindi || "", lang: "hi" },
       { t: "उदाहरण के लिए:", lang: "hi" },
       { t: ans.exampleEn || ans.english, lang: "en" }
-    ]);
+    ], onend);
   }
   var miaAskExpected = "";
   function answerCardHTML(q, ans) {
@@ -1607,6 +1606,7 @@
   }
   function speakExplanationForStep(stepObj) {
     if (!callState || !stepObj) return;
+    try { if (recognizer) recognizer.stop(); } catch (e) {}
     var display = "Sure! Main dheere dheere samjhati hu. मैंने पूछा: \"" + stepObj.assistant + "\" Matlab: " + (stepObj.assistantHi || "") + " Ab aaram se try karo, ho jayega.";
     pushLog("assistant", display, "");
     callState.phase = "speaking";
@@ -1622,14 +1622,42 @@
       { t: "Listen carefully, and now you try.", lang: "en" }
     ], function () {
       if (callState && callState.active && callState.phase === "speaking") {
-        callState.phase = "ready"; callState.statusText = "Ab tum bolo - mic dabao"; renderCall();
+        startCallListening(0);
       }
     });
     setTimeout(function () {
       if (callState && callState.active && callState.phase === "speaking") {
-        callState.phase = "ready"; callState.statusText = "Ab tum bolo - mic dabao"; renderCall();
+        startCallListening(0);
       }
     }, 8000);
+  }
+  function startCallListening(retries) {
+    if (!callState || !callState.active || callState.phase === "done" || callState.phase === "checking") return;
+    if (!SR) {
+      callState.selfFallback = true;
+      callState.phase = "ready";
+      callState.statusText = "Mic nahi mila - neeche batao";
+      renderCall();
+      return;
+    }
+    callState.phase = "listening";
+    callState.statusText = "Mia sun rahi hai... bolo";
+    renderCall();
+    startListening(function (txt) {
+      processCallAnswer(txt).catch(function () {});
+    }, function (err) {
+      if (!callState || !callState.active || callState.phase === "done") return;
+      if (err === "timeout" && (retries || 0) < 3 && callState.phase === "listening") {
+        callState.statusText = "Main sun rahi hu... bolo";
+        renderCall();
+        setTimeout(function () { startCallListening((retries || 0) + 1); }, 700);
+        return;
+      }
+      callState.selfFallback = true;
+      callState.phase = "ready";
+      callState.statusText = "Mic nahi chala - neeche khud batao";
+      renderCall();
+    }, 15000);
   }
   function processCallAnswer(transcript) {
     if (!callState || !callState.active || callState.phase === "done") return Promise.resolve();
@@ -1651,9 +1679,10 @@
         cs.phase = "ready";
         cs.statusText = "Ab tum wahi English mein bolo";
         renderCall();
-        speakTranslationAnswer(ans);
+        speakTranslationAnswer(ans, function () { startCallListening(0); });
+        setTimeout(function () { if (callState && callState.active && callState.phase === "ready") startCallListening(0); }, 12000);
       }).catch(function () {
-        cs.phase = "ready"; cs.statusText = "Ab tum bolo - mic dabao"; renderCall();
+        if (callState && callState.active) startCallListening(0);
       });
     }
     if (cs.repeatPhrase) {
@@ -1667,10 +1696,10 @@
         cs.statusText = "Mia bol rahi hai... suno";
         renderCall();
         speakText("Perfect! Bilkul sahi bola. " + stepObj.assistant, function () {
-          if (callState && callState.active && callState.phase === "speaking") { callState.phase = "ready"; callState.statusText = "Ab tum bolo - mic dabao"; renderCall(); }
+          if (callState && callState.active && callState.phase === "speaking") { startCallListening(0); }
         });
         setTimeout(function () {
-          if (callState && callState.active && callState.phase === "speaking") { callState.phase = "ready"; callState.statusText = "Ab tum bolo - mic dabao"; renderCall(); }
+          if (callState && callState.active && callState.phase === "speaking") { startCallListening(0); }
         }, 6000);
         return Promise.resolve();
       }
@@ -1697,7 +1726,8 @@
             { t: suggestedEnNow, lang: "en" },
             { t: "अब मेरे पीछे बोलो:", lang: "hi" },
             { t: suggestedEnNow, lang: "en" }
-          ]);
+          ], function () { startCallListening(0); });
+          setTimeout(function () { if (callState && callState.active && callState.phase === "ready") startCallListening(0); }, 9000);
           return Promise.resolve();
         }
       }
@@ -1756,7 +1786,12 @@
       cs.statusText = "Ek correction hai - sahi sentence suno, phir dobara bolo";
       pushLog("correction", "", "", correctionHTML(toRecord, stepObj));
       renderCall();
-      speakText("Oops, small correction. Listen carefully. " + (stepObj.sample || ""));
+      speakText("Oops, small correction. Listen carefully. " + (stepObj.sample || ""), function () {
+        if (callState && callState.active && callState.phase === "feedback") startCallListening(0);
+      });
+      setTimeout(function () {
+        if (callState && callState.active && callState.phase === "feedback") startCallListening(0);
+      }, 6000);
     });
   }
   function skipCallStep() {
@@ -2107,14 +2142,15 @@
       if (!callState || !callState.active) return;
       var stpR = callState.steps[callState.idx];
       if (!stpR) return;
+      try { if (recognizer) recognizer.stop(); } catch (e) {}
       callState.phase = "speaking";
       callState.statusText = "Mia dheere bol rahi hai... suno";
       renderCall();
       speakText(stpR.assistant, function () {
-        if (callState && callState.active && callState.phase === "speaking") { callState.phase = "ready"; callState.statusText = "Ab tum bolo - mic dabao"; renderCall(); }
+        if (callState && callState.active && callState.phase === "speaking") { startCallListening(0); }
       }, "", 0.62);
       setTimeout(function () {
-        if (callState && callState.active && callState.phase === "speaking") { callState.phase = "ready"; callState.statusText = "Ab tum bolo - mic dabao"; renderCall(); }
+        if (callState && callState.active && callState.phase === "speaking") { startCallListening(0); }
       }, 6000);
     }
     else if (action === "call-skip") { skipCallStep(); }

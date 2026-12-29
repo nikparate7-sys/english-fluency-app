@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>English Fluently Seekho - 180 Din Ka App + Mia Call Assistant</title>
+<meta name="description" content="Step-by-step English seekho: roz video, sunna, bolna, likhna, quiz aur Mia ke saath call practice.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <h1>English Seekho</h1>
+  <p>Roz thoda thoda seekho — Suno, Bolo, Likho. Aur Mia ke saath call par baat karo.</p>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b id="stat-day">1/180</b><span>Din (Day)</span></div>
+    <div class="stat"><b id="stat-xp">0</b><span>Points</span></div>
+    <div class="stat"><b id="stat-acc">0%</b><span>Score</span></div>
+    <div class="stat"><b id="stat-streak">0 din</b><span>Lagatar Din</span></div>
+  </div>
+
+  <nav class="tabs" aria-label="Menu">
+    <button data-action="switch-tab" data-tab="today" class="active">Aaj Ka Task</button>
+    <button data-action="switch-tab" data-tab="call">Mia Se Call</button>
+    <button data-action="switch-tab" data-tab="adaptive">Galti Practice</button>
+    <button data-action="switch-tab" data-tab="roadmap">180 Din Roadmap</button>
+    <button data-action="switch-tab" data-tab="progress">Meri Progress</button>
+  </nav>
+
+  <section id="view-today"><div id="todayContent"></div></section>
+  <section id="view-call" class="hidden"><div id="callContent"></div></section>
+  <section id="view-adaptive" class="hidden"><div id="adaptiveContent"></div></section>
+  <section id="view-roadmap" class="hidden"><div id="roadmapContent"></div></section>
+  <section id="view-progress" class="hidden"><div id="progressContent"></div></section>
+
+  <p class="footer-note">
+    Roz sirf 20-30 minute do.<br>
+    Pehle video dekho, phir suno-bolo-likho, phir Mia se call karo.<br>
+    Galti hogi to wahi dobara practice hogi — tension mat lo.
+  </p>
+</div>
+
+<nav class="bottom-nav" aria-label="Mobile menu">
+  <div class="bottom-nav-inner">
+    <button data-action="switch-tab" data-tab="today" class="active">Aaj Ka Task</button>
+    <button data-action="switch-tab" data-tab="call">Mia Se Call</button>
+    <button data-action="switch-tab" data-tab="adaptive">Galti Practice</button>
+    <button data-action="switch-tab" data-tab="roadmap">Roadmap</button>
+    <button data-action="switch-tab" data-tab="progress">Progress</button>
+  </div>
+</nav>
+
+<script src="data.js"></script>
+<script src="data180.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

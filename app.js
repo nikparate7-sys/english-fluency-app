@@ -1026,7 +1026,7 @@
       var ai = aiSettings();
       var h = '<div class="card"><span class="badge blue">Day ' + dayObj.day + ' - ' + esc(dayObj.title) + '</span>' +
         '<h2 style="margin-top:10px;">Mia Se Call Par Baat Karo</h2>' +
-        '<p class="muted">Mia bolegi, phir mic apne aap sunega — tum bas jawab do, button dabane ki zaroorat nahi hai. Beech mein galti hui to call rukegi, assistant Hindi+English mix mein samjhayega, phir tum sahi bol kar aage badhoge. Galtiyan seedha Mistake Book mein jayengi aur kal ki practice wahi decide karegi. Aur sabse khaas baat - ye call apne aap khatam nahi hogi. Jab tak tum khud Call Band nahi karoge, Mia naye-naye sawal puchti rahegi aur khulke baat karti rahegi, bilkul ek achhi dost ki tarah. Bolte-bolte atko ya Hindi mein bolna chaaho to bhi tension nahi — Mia beech mein hi Hindi mein samjhakar English mein translate kar degi aur baat wahi se aage badhegi.</p>' +
+        '<p class="muted">Mia bolegi, phir mic apne aap sunega — tum bas jawab do, button dabane ki zaroorat nahi hai. Beech mein galti hui to call rukegi, assistant Hindi+English mix mein samjhayega, phir tum sahi bol kar aage badhoge. Galtiyan seedha Mistake Book mein jayengi aur kal ki practice wahi decide karegi. Aur sabse khaas baat - ye call apne aap khatam nahi hogi. Jab tak tum khud Call Band nahi karoge, Mia naye-naye sawal puchti rahegi aur khulke baat karti rahegi, bilkul ek achhi dost ki tarah. Bolte-bolte atko ya Hindi mein bolna chaaho to bhi tension nahi — Mia beech mein hi Hindi mein samjhakar English mein translate kar degi aur baat wahi se aage badhegi. Call mein tum Mia se kuch bhi puch sakte ho — wo dost ki tarah jawab degi aur baat aage badhayegi.</p>' +
         '<p><b>Scenario:</b> ' + esc(dayObj.title) + ' &nbsp; <b>Call mein sawal:</b> ' + steps.length + '</p>';
       if (!SR) h += '<p class="bad">Is browser mein mic (voice recognition) nahi mila. Chrome browser mein mic chalega. Abhi ke liye call mein khud check karne wale button milenge.</p>';
       h += '<div class="row"><button class="btn green" data-action="start-call" style="font-size:17px;padding:14px 22px;">' + ICON_PHONE + 'Mia Ko Call Karo</button>' +
@@ -1127,7 +1127,7 @@
       }
     }, 4500);
   }
-  function startCallCustom(steps, title, dayForRecord) {
+  function startCallCustom(steps, title, dayForRecord, freeChat) {
     if (callState && callState.timer) clearInterval(callState.timer);
     var memStart = loadMiaMemory();
     var introEn = memStart.name
@@ -1141,7 +1141,7 @@
       phase: "speaking", day: dayForRecord, title: title, start: Date.now(),
       recorded: {}, currentIssues: null, selfFallback: false, statusText: "Call lag rahi hai...",
       finalScore: 0, finalMsg: "", timer: null, endless: true, endlessTopicIdx: 0, endlessCount: 0, introSpoken: false,
-      introText: introEn, followupUsed: {}
+      introText: introEn, followupUsed: {}, freeChat: !!freeChat
     };
     pushLog("assistant", introEn, introHi);
     pushLog("assistant", steps[0].assistant, steps[0].assistantHi);
@@ -1154,7 +1154,15 @@
   }
   function startCall() {
     var dayObj = lesson(selectedDay);
-    startCallCustom(buildCallSteps(dayObj), dayObj.title, dayObj.day);
+    var opener = {
+      assistant: "Tell me, how was your day today? I really want to hear everything.",
+      assistantHi: "Batao, aaj tumhara din kaisa raha? Main sab kuch sunna chahti hu.",
+      keywords: ["today", "happy", "tired", "good", "went", "work", "school", "home"],
+      sample: "Today my day was good. I went to work and I practiced English.",
+      sampleHi: "Aaj mera din achha raha. Main kaam par gaya aur maine English practice ki.",
+      expectedSentence: null, day: dayObj.day
+    };
+    startCallCustom([opener], dayObj.title, dayObj.day, true);
   }
   function evaluateStep(stepObj, transcript) {
     var issues = analyzeFine(stepObj.expectedSentence || stepObj.sample || "", transcript, !!stepObj.expectedSentence);
@@ -1851,6 +1859,82 @@
       }
     }, 8000);
   }
+  function isUserQuestion(transcript) {
+    var raw = String(transcript || "").trim();
+    var tk = tokens(raw);
+    if (!tk.length) return false;
+    if (raw.indexOf("?") !== -1) return true;
+    var enStart = ["what", "where", "when", "why", "how", "do", "does", "did", "can", "could", "will", "would", "are", "is", "have", "has"];
+    if (enStart.indexOf(tk[0]) !== -1) return true;
+    if (["kya", "kahan", "kab", "kaise", "kyun", "kyon"].indexOf(tk[0]) !== -1) return true;
+    if (tk.indexOf("kya") !== -1 && (tk.indexOf("tum") !== -1 || tk.indexOf("aap") !== -1 || tk.indexOf("tumhara") !== -1 || tk.indexOf("aapka") !== -1)) return true;
+    return false;
+  }
+  function answerUserQuestion(cs, idx, stepObj, transcript) {
+    var norm = " " + normalize(transcript || "") + " ";
+    function hasP(p) { return norm.indexOf(" " + normalize(p) + " ") !== -1; }
+    var ansEn = "", ansHi = "";
+    if (hasP("your name") || hasP("tumhara naam") || hasP("aapka naam")) {
+      ansEn = "My name is Mia. I am your English friend, and I love talking with you.";
+      ansHi = "Mera naam Mia hai. Main tumhari English dost hu aur mujhe tumse baat karna bahut pasand hai.";
+    } else if (hasP("where do you live") || hasP("tum kahan rehti ho") || hasP("tum kahan rahte ho") || hasP("aap kahan rehti hain") || hasP("kahan rehti ho")) {
+      ansEn = "I live in your phone, so I am always right here with you whenever you call me.";
+      ansHi = "Main tumhare phone mein rehti hu, isliye jab bhi tum call karte ho main yahin hoti hu.";
+    } else if (hasP("how are you") || hasP("tum kaisi ho") || hasP("tum kaise ho") || hasP("aap kaise ho") || hasP("kaisi ho")) {
+      ansEn = "I am very happy today because you called me. And you, how are you feeling today, really?";
+      ansHi = "Main aaj bahut khush hu kyunki tumne mujhe call kiya. Aur tum, aaj sach mein kaise mehsoos kar rahe ho?";
+    } else if (hasP("what do you do") || hasP("tum kya karti ho") || hasP("aap kya karti hain") || hasP("your work") || hasP("tumhara kaam") || hasP("kya karti ho")) {
+      ansEn = "My work is simple and lovely: I talk with you, listen to you carefully, and help you speak English happily.";
+      ansHi = "Mera kaam bahut simple aur pyaara hai: main tumse baat karti hu, dhyaan se sunti hu, aur tumhe khushi se English bolna sikhane mein madad karti hu.";
+    } else if (hasP("favourite colour") || hasP("favorite colour") || hasP("kaunsa rang") || hasP("pasand ka rang")) {
+      ansEn = "My favourite colour is sky blue. It reminds me of a clear blue sky.";
+      ansHi = "Mera pasandida rang sky blue hai. Ye mujhe saaf neele aasmaan ki yaad dilata hai.";
+    } else if (hasP("favourite food") || hasP("pasandida khana") || hasP("tumhe kya pasand hai") || hasP("tumko kya pasand hai")) {
+      ansEn = "I love garam chai and tasty khana. And most of all, I love talking with you, ha ha.";
+      ansHi = "Mujhe garam chai aur swad khana bahut pasand hai. Aur sabse zyada mujhe tumse baat karna pasand hai.";
+    } else if (hasP("favourite movie") || hasP("pasandida film") || hasP("tumhe kaunsi film")) {
+      ansEn = "I like happy movies with a good story and a sweet ending.";
+      ansHi = "Mujhe achhi kahani aur meethhe end wali khush movies pasand hain.";
+    } else if (hasP("favourite song") || hasP("pasandida gaana") || hasP("kaunsa gaana")) {
+      ansEn = "I love old sweet songs. They make me feel calm and happy.";
+      ansHi = "Mujhe purane meethhe gaane bahut pasand hain. Ye mujhe shaant aur khush karte hain.";
+    } else if (hasP("how old") || hasP("tum kitne saal") || hasP("aap kitne saal")) {
+      ansEn = "Age is a secret, hehe. I am a young friendly assistant, and I am always here for you.";
+      ansHi = "Umar ek secret hai, hehe. Main ek young friendly assistant hu aur hamesha tumhare liye yahan hu.";
+    } else if (hasP("do you like me") || hasP("tum mujhe pasand")) {
+      ansEn = "I really like talking with you. You are a lovely friend and I enjoy our conversations a lot.";
+      ansHi = "Mujhe tumse baat karna sach mein bahut pasand hai. Tum ek bahut achhe dost ho aur mujhe hamari baatein bahut pasand hain.";
+    } else if (hasP("will you") || hasP("can you") || hasP("kya tum mujhe") || hasP("kya aap mujhe")) {
+      ansEn = "Of course! Main yahan tumhare liye hi hu. Batao, kya jaanna chahte ho?";
+      ansHi = "Bilkul! Main yahan tumhare liye hi hu. Batao, aur kya jaanna chahte ho?";
+    } else {
+      ansEn = "Hmm, good question! I love when you ask me things like this. Tell me more about it.";
+      ansHi = "Hmm, achha sawal hai ye. Mujhe tumhare sawal bahut pasand aate hain. Iske baare mein aur batao.";
+    }
+    var fu = makeContextFollowup(cs, transcript) || nextEndlessStep(cs);
+    cs.steps[idx] = fu;
+    cs.attemptsOnStep = 0;
+    cs.repeatPhrase = null;
+    pushLog("assistant", ansEn, ansHi);
+    pushLog("assistant", fu.assistant, fu.assistantHi);
+    cs.phase = "speaking";
+    cs.statusText = "Mia bol rahi hai... suno";
+    renderCall();
+    var segsAns = [];
+    if (isHindiDominant(transcript)) {
+      segsAns.push({ t: ansHi, lang: "hi" });
+      segsAns.push({ t: ansEn, lang: "en" });
+    } else {
+      segsAns.push({ t: ansEn, lang: "en" });
+    }
+    segsAns.push({ t: fu.assistant, lang: "en" });
+    speakSegments(segsAns, function () {
+      if (callState && callState.active && callState.phase === "speaking") startCallListening(0);
+    });
+    setTimeout(function () {
+      if (callState && callState.active && callState.phase === "speaking") startCallListening(0);
+    }, 9000);
+  }
   function startCallListening(retries) {
     if (!callState || !callState.active || callState.phase === "done" || callState.phase === "checking") return;
     if (!SR) {
@@ -1945,12 +2029,41 @@
         return Promise.resolve();
       }
     }
+    if (cs.freeChat && isUserQuestion(transcript)) {
+      answerUserQuestion(cs, idx, stepObj, transcript);
+      return Promise.resolve();
+    }
     var hindiDomNow = isHindiDominant(transcript);
     var stumbleNow = isStumble(transcript);
+    if (cs.freeChat && hindiDomNow) {
+      var dictAnsFree = null;
+      try { dictAnsFree = dictAnswerHindi(transcript); } catch (e) { dictAnsFree = null; }
+      var suggestedFree = (dictAnsFree && dictAnsFree.mode !== "none" && dictAnsFree.english) ? dictAnsFree.english : stepObj.sample;
+      if (suggestedFree) {
+        addMistake(suggestedFree, transcript, stepObj.day || cs.day, "vocab", transcript);
+        saveState();
+        cs.lastHindiText = transcript;
+        var fuFreeHindi = makeContextFollowup(cs, transcript) || nextEndlessStep(cs);
+        cs.steps[idx] = fuFreeHindi;
+        cs.attemptsOnStep = 0;
+        pushLog("assistant", suggestedFree, "English mein hum aise bolenge — tumne kaha: " + transcript);
+        pushLog("assistant", fuFreeHindi.assistant, fuFreeHindi.assistantHi);
+        cs.phase = "speaking";
+        cs.statusText = "Mia bol rahi hai... suno";
+        renderCall();
+        speakSegments([
+          { t: "अच्छा! English में हम ऐसे बोलेंगे:", lang: "hi" },
+          { t: suggestedFree, lang: "en" },
+          { t: fuFreeHindi.assistant, lang: "en" }
+        ], function () { if (callState && callState.active && callState.phase === "speaking") startCallListening(0); });
+        setTimeout(function () { if (callState && callState.active && callState.phase === "speaking") startCallListening(0); }, 9000);
+        return Promise.resolve();
+      }
+    }
     if (hindiDomNow || stumbleNow) {
       var stepTargetNow = stepObj.expectedSentence || stepObj.sample || "";
       var stepOverlapNow = wordOverlap(stepTargetNow, transcript);
-      if (hindiDomNow || stepOverlapNow < 75) {
+      if (!cs.freeChat && (hindiDomNow || stepOverlapNow < 75)) {
         var dictAnsNow = null;
         try { dictAnsNow = dictAnswerHindi(transcript); } catch (e) { dictAnsNow = null; }
         var suggestedEnNow = (dictAnsNow && dictAnsNow.mode !== "none" && dictAnsNow.english) ? dictAnsNow.english : stepObj.sample;
@@ -2000,6 +2113,19 @@
       if (!stepObj.expectedSentence && !(stepObj.keywords && stepObj.keywords.length)) basePass = ev.pct >= 60;
       var hasMajor = issues.some(function (x) { return MAJOR_CATS[x.cat]; });
       var pass = basePass && !hasMajor;
+      var understoodNow = stepObj.expectedSentence ? (ev.pct >= 30) : (ev.hits >= 1 || ev.pct >= 30);
+      if (cs.freeChat && !pass && understoodNow) {
+        issues.forEach(function (is) {
+          var rkFree = idx + "|" + is.cat + "|" + normalize(is.wrong);
+          if (!cs.recorded[rkFree]) { cs.recorded[rkFree] = 1; addMistake(stepObj.sample || stepObj.expectedSentence || "", stepObj.sampleHi || "", stepObj.day || cs.day, is.cat, transcript); }
+        });
+        saveState();
+        cs.stepScores[idx] = 70;
+        var fuFree2 = makeContextFollowup(cs, transcript);
+        if (fuFree2) { cs.steps.splice(idx + 1, 0, fuFree2); advanceCall(""); }
+        else { advanceCall("I see! Thanks for telling me that."); }
+        return;
+      }
       if (pass) {
         issues.forEach(function (is) {
           var rkMinor = idx + "|" + is.cat + "|" + normalize(is.wrong);

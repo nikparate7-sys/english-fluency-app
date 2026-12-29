@@ -997,7 +997,7 @@
       var ai = aiSettings();
       var h = '<div class="card"><span class="badge blue">Day ' + dayObj.day + ' - ' + esc(dayObj.title) + '</span>' +
         '<h2 style="margin-top:10px;">Mia Se Call Par Baat Karo</h2>' +
-        '<p class="muted">Assistant English mein bolega, tum mic se jawab doge. Beech mein galti hui to call rukegi, assistant Hindi+English mix mein samjhayega, phir tum sahi bol kar aage badhoge. Galtiyan seedha Mistake Book mein jayengi aur kal ki practice wahi decide karegi. Aur sabse khaas baat - ye call apne aap khatam nahi hogi. Jab tak tum khud Call Band nahi karoge, Mia naye-naye sawal puchti rahegi aur khulke baat karti rahegi, bilkul ek achhi dost ki tarah.</p>' +
+        '<p class="muted">Assistant English mein bolega, tum mic se jawab doge. Beech mein galti hui to call rukegi, assistant Hindi+English mix mein samjhayega, phir tum sahi bol kar aage badhoge. Galtiyan seedha Mistake Book mein jayengi aur kal ki practice wahi decide karegi. Aur sabse khaas baat - ye call apne aap khatam nahi hogi. Jab tak tum khud Call Band nahi karoge, Mia naye-naye sawal puchti rahegi aur khulke baat karti rahegi, bilkul ek achhi dost ki tarah. Bolte-bolte atko ya Hindi mein bolna chaaho to bhi tension nahi — Mia beech mein hi Hindi mein samjhakar English mein translate kar degi aur baat wahi se aage badhegi.</p>' +
         '<p><b>Scenario:</b> ' + esc(dayObj.title) + ' &nbsp; <b>Call mein sawal:</b> ' + steps.length + '</p>';
       if (!SR) h += '<p class="bad">Is browser mein mic (voice recognition) nahi mila. Chrome browser mein mic chalega. Abhi ke liye call mein khud check karne wale button milenge.</p>';
       h += '<div class="row"><button class="btn green" data-action="start-call" style="font-size:17px;padding:14px 22px;">' + ICON_PHONE + 'Mia Ko Call Karo</button>' +
@@ -1430,7 +1430,7 @@
     if (rIdx < 1) return null;
     var was = false;
     if (nt[rIdx + 1] === "tha") was = true;
-    else if (nt[rIdx + 1] !== "hu" && nt[rIdx + 1] !== "ho" && nt[rIdx + 1] !== "hoon" && nt[rIdx + 1] !== "ho") return null;
+    else if (rIdx + 1 < nt.length && nt[rIdx + 1] !== "hu" && nt[rIdx + 1] !== "ho" && nt[rIdx + 1] !== "hoon") return null;
     var verbToks = nt.slice(1, rIdx);
     if (!verbToks.length) return null;
     if (["kahan", "kaise", "kab", "kyun", "kya"].indexOf(verbToks[0]) !== -1) return null;
@@ -1585,6 +1585,26 @@
     var phrases = ["dont understand", "do not understand", "not understand", "samajh nahi", "nahi samajh", "repeat please", "speak slowly", "slowly please", "meaning please", "again please"];
     return phrases.some(function (p) { return n.indexOf(p) !== -1; });
   }
+  var HINDI_MARKERS = { main: 1, mai: 1, mujhe: 1, mujhko: 1, tum: 1, tumhara: 1, tumhari: 1, aap: 1, aapka: 1, kahan: 1, kyun: 1, kyon: 1, kaise: 1, kya: 1, hai: 1, hain: 1, hu: 1, hoon: 1, ho: 1, raha: 1, rahi: 1, rahe: 1, tha: 1, thi: 1, gaya: 1, gayi: 1, gaye: 1, jana: 1, jaana: 1, jane: 1, janeko: 1, aana: 1, khana: 1, kha: 1, peena: 1, pi: 1, bazaar: 1, gaon: 1, paani: 1, nahi: 1, bahut: 1, accha: 1, achha: 1, kyunki: 1, kyonki: 1, phir: 1, abhi: 1, vaha: 1, wahan: 1, yahan: 1, aur: 1, bhi: 1, ka: 1, ki: 1, ke: 1, ko: 1, se: 1, matlab: 1, jaise: 1, chahiye: 1 };
+  function isHindiDominant(transcript) {
+    var tk = tokens(transcript || "");
+    if (tk.length < 2) return false;
+    var hindiCount = 0, englishHits = 0;
+    tk.forEach(function (w) {
+      if (HINDI_MARKERS[w]) hindiCount++;
+      if (["i", "you", "he", "she", "we", "they", "am", "is", "are", "was", "were", "want", "like", "from", "today", "yesterday", "tomorrow", "please", "very", "the", "a", "an", "and", "to", "go", "eat", "went", "played"].indexOf(w) !== -1) englishHits++;
+    });
+    return hindiCount >= 3 || (hindiCount >= 2 && hindiCount >= englishHits);
+  }
+  function isStumble(transcript) {
+    var tk = tokens(transcript || "");
+    if (!tk.length) return false;
+    var fillers = { uh: 1, umm: 1, um: 1, hmm: 1, matlab: 1, jaise: 1 };
+    for (var i = 0; i < tk.length; i++) { if (fillers[tk[i]]) return true; }
+    for (var j = 1; j < tk.length; j++) { if (tk[j] === tk[j - 1] && tk[j] !== "very") return true; }
+    var last = tk[tk.length - 1];
+    return ["ko", "ka", "ke", "se", "aur", "toh", "to", "vaha", "wahan", "yahan", "matlab"].indexOf(last) !== -1;
+  }
   function speakExplanationForStep(stepObj) {
     if (!callState || !stepObj) return;
     var display = "Sure! Main dheere dheere samjhati hu. मैंने पूछा: \"" + stepObj.assistant + "\" Matlab: " + (stepObj.assistantHi || "") + " Ab aaram se try karo, ho jayega.";
@@ -1653,6 +1673,33 @@
           if (callState && callState.active && callState.phase === "speaking") { callState.phase = "ready"; callState.statusText = "Ab tum bolo - mic dabao"; renderCall(); }
         }, 6000);
         return Promise.resolve();
+      }
+    }
+    var hindiDomNow = isHindiDominant(transcript);
+    var stumbleNow = isStumble(transcript);
+    if (hindiDomNow || stumbleNow) {
+      var stepTargetNow = stepObj.expectedSentence || stepObj.sample || "";
+      var stepOverlapNow = wordOverlap(stepTargetNow, transcript);
+      if (hindiDomNow || stepOverlapNow < 75) {
+        var dictAnsNow = null;
+        try { dictAnsNow = dictAnswerHindi(transcript); } catch (e) { dictAnsNow = null; }
+        var suggestedEnNow = (dictAnsNow && dictAnsNow.mode !== "none" && dictAnsNow.english) ? dictAnsNow.english : stepObj.sample;
+        if (suggestedEnNow) {
+          cs.repeatPhrase = suggestedEnNow;
+          pushLog("assistant", suggestedEnNow, "Kya tum ye bolna chahte ho: \"" + transcript + "\"? English mein hum aise bolenge — ab mere peeche bolo.");
+          cs.phase = "ready";
+          cs.statusText = "Mia ne samjhaya — ab English mein bolo";
+          renderCall();
+          speakSegments([
+            { t: "क्या तुम ये बोलना चाहते हो:", lang: "hi" },
+            { t: transcript, lang: hindiDomNow ? "hi" : "en" },
+            { t: "English में हम ऐसे बोलेंगे:", lang: "hi" },
+            { t: suggestedEnNow, lang: "en" },
+            { t: "अब मेरे पीछे बोलो:", lang: "hi" },
+            { t: suggestedEnNow, lang: "en" }
+          ]);
+          return Promise.resolve();
+        }
       }
     }
     cs.attemptsOnStep++;
